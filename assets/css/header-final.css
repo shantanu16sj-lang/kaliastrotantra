@@ -69,3 +69,4 @@ body{background-image:linear-gradient(rgba(24,2,10,.32),rgba(24,2,10,.48)),url('
 main div:not(.svc-card),main article,main ul,footer,footer div{background-color:transparent!important}main section{border-left:0!important;border-right:0!important}
 html{background-image:linear-gradient(rgba(24,2,10,.30),rgba(24,2,10,.46)),url('../images/site-bg.webp')!important;background-size:cover!important;background-position:center top!important;background-attachment:fixed!important}main,main section,main div:not(.svc-card),footer{background-image:none!important}
 html,body{background-image:none!important;background-color:transparent!important}body::before{content:""!important;position:fixed!important;inset:0!important;z-index:-2!important;background:#140709 url('../images/site-bg.webp') center 35%/cover no-repeat!important;opacity:1!important;display:block!important}
+body::after{background:linear-gradient(180deg,rgba(10,4,5,.28),rgba(10,4,5,.42))!important}

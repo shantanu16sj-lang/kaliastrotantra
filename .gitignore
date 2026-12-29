@@ -1,0 +1,13 @@
+# Backups / original images (deploy me nahi jaate)
+/assets/images/gurudev.png
+/assets/images/gurudev.svg
+/assets/images/maa-kali-original.jpg
+/assets/images/og-image.svg
+/assets/images/site-bg-original.webp
+
+# Local / OS / archives
+*.zip
+*.log
+.DS_Store
+Thumbs.db
+.vscode/

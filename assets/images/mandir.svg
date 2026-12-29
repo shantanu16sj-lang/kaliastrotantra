@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="56%" r="55%">
+      <stop offset="0%" stop-color="#8d3a1a" stop-opacity=".85"/>
+      <stop offset="35%" stop-color="#4a1419" stop-opacity=".65"/>
+      <stop offset="100%" stop-color="#0d0507" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2b1115"/>
+      <stop offset="100%" stop-color="#120709"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0cd7a"/>
+      <stop offset="55%" stop-color="#d4a437"/>
+      <stop offset="100%" stop-color="#8c5d14"/>
+    </linearGradient>
+    <radialGradient id="flame" cx="50%" cy="65%" r="50%">
+      <stop offset="0%" stop-color="#fff6cf"/>
+      <stop offset="45%" stop-color="#ffba45"/>
+      <stop offset="100%" stop-color="#e05d15" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="aura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffb84d" stop-opacity=".38"/>
+      <stop offset="100%" stop-color="#ffb84d" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="carve" width="80" height="80" patternUnits="userSpaceOnUse">
+      <path d="M40 6 Q70 40 40 74 Q10 40 40 6Z M0 40 Q40 12 80 40" fill="none" stroke="#d4a437" stroke-opacity=".09" stroke-width="1.4"/>
+      <circle cx="40" cy="40" r="4" fill="#d4a437" fill-opacity=".08"/>
+    </pattern>
+  </defs>
+
+  <rect width="1600" height="900" fill="#0d0507"/>
+  <rect width="1600" height="900" fill="url(#stone)"/>
+  <rect width="1600" height="900" fill="url(#carve)"/>
+
+  <!-- Side pillars -->
+  <g fill="#1a0a0e" stroke="#d4a437" stroke-opacity=".22" stroke-width="2">
+    <rect x="40" y="0" width="150" height="900"/>
+    <rect x="1410" y="0" width="150" height="900"/>
+    <rect x="210" y="0" width="70" height="900"/>
+    <rect x="1320" y="0" width="70" height="900"/>
+  </g>
+  <g fill="none" stroke="url(#gold)" stroke-opacity=".35" stroke-width="3">
+    <path d="M70 0 V900 M160 0 V900 M245 0 V900 M1355 0 V900 M1440 0 V900 M1530 0 V900"/>
+  </g>
+  <g fill="url(#gold)" fill-opacity=".3">
+    <circle cx="115" cy="160" r="10"/><circle cx="115" cy="340" r="10"/><circle cx="115" cy="520" r="10"/><circle cx="115" cy="700" r="10"/>
+    <circle cx="1485" cy="160" r="10"/><circle cx="1485" cy="340" r="10"/><circle cx="1485" cy="520" r="10"/><circle cx="1485" cy="700" r="10"/>
+  </g>
+
+  <!-- Main temple arch -->
+  <path d="M280 900 V360 Q800 -40 1320 360 V900 Z" fill="#17080c" stroke="url(#gold)" stroke-opacity=".45" stroke-width="5"/>
+  <path d="M330 900 V380 Q800 30 1270 380 V900 Z" fill="url(#glow)"/>
+  <path d="M380 900 V410 Q800 100 1220 410 V900 Z" fill="none" stroke="url(#gold)" stroke-opacity=".28" stroke-width="2"/>
+  <path d="M430 900 V440 Q800 170 1170 440 V900 Z" fill="none" stroke="url(#gold)" stroke-opacity=".16" stroke-width="1.5"/>
+
+  <!-- Inner sanctum altar -->
+  <circle cx="800" cy="520" r="300" fill="url(#aura)"/>
+  <rect x="570" y="640" width="460" height="26" rx="6" fill="#3d1715" stroke="url(#gold)" stroke-opacity=".5" stroke-width="2"/>
+  <rect x="610" y="666" width="380" height="234" fill="#210c10" stroke="#d4a437" stroke-opacity=".25"/>
+  <path d="M610 760 H990 M610 830 H990" stroke="#d4a437" stroke-opacity=".2"/>
+  <path d="M640 640 l24 -46 h272 l24 46Z" fill="#6b2415" stroke="url(#gold)" stroke-opacity=".45" stroke-width="2"/>
+
+  <!-- Hanging bells & garlands -->
+  <g stroke="url(#gold)" stroke-opacity=".45" fill="none" stroke-width="2">
+    <path d="M420 300 Q800 130 1180 300"/>
+    <path d="M470 340 Q800 200 1130 340"/>
+  </g>
+  <g fill="url(#gold)" fill-opacity=".55">
+    <circle cx="520" cy="270" r="6"/><circle cx="600" cy="228" r="6"/><circle cx="690" cy="198" r="6"/>
+    <circle cx="800" cy="184" r="8"/><circle cx="910" cy="198" r="6"/><circle cx="1000" cy="228" r="6"/><circle cx="1080" cy="270" r="6"/>
+  </g>
+
+  <!-- Diya rows -->
+  <g>
+    <!-- back row -->
+    <g transform="translate(360,690)">
+      <ellipse cx="0" cy="0" rx="46" ry="30" fill="url(#aura)"/>
+      <path d="M-15 6 Q0 20 15 6 L10 0 H-10 Z" fill="#9a5a1e" stroke="#f0cd7a" stroke-width="1.5"/>
+      <path d="M0 -2 Q8 -14 0 -26 Q-8 -14 0 -2Z" fill="#ffcf6b"/>
+      <circle cx="0" cy="-13" r="22" fill="url(#flame)"/>
+    </g>
+    <g transform="translate(460,704)">
+      <ellipse cx="0" cy="0" rx="46" ry="30" fill="url(#aura)"/>
+      <path d="M-15 6 Q0 20 15 6 L10 0 H-10 Z" fill="#9a5a1e" stroke="#f0cd7a" stroke-width="1.5"/>
+      <path d="M0 -2 Q8 -14 0 -26 Q-8 -14 0 -2Z" fill="#ffcf6b"/>
+      <circle cx="0" cy="-13" r="22" fill="url(#flame)"/>
+    </g>
+    <g transform="translate(1140,704)">
+      <ellipse cx="0" cy="0" rx="46" ry="30" fill="url(#aura)"/>
+      <path d="M-15 6 Q0 20 15 6 L10 0 H-10 Z" fill="#9a5a1e" stroke="#f0cd7a" stroke-width="1.5"/>
+      <path d="M0 -2 Q8 -14 0 -26 Q-8 -14 0 -2Z" fill="#ffcf6b"/>
+      <circle cx="0" cy="-13" r="22" fill="url(#flame)"/>
+    </g>
+    <g transform="translate(1240,690)">
+      <ellipse cx="0" cy="0" rx="46" ry="30" fill="url(#aura)"/>
+      <path d="M-15 6 Q0 20 15 6 L10 0 H-10 Z" fill="#9a5a1e" stroke="#f0cd7a" stroke-width="1.5"/>
+      <path d="M0 -2 Q8 -14 0 -26 Q-8 -14 0 -2Z" fill="#ffcf6b"/>
+      <circle cx="0" cy="-13" r="22" fill="url(#flame)"/>
+    </g>
+    <!-- foreground row -->
+    <g transform="translate(320,830) scale(1.5)">
+      <ellipse cx="0" cy="0" rx="46" ry="30" fill="url(#aura)"/>
+      <path d="M-15 6 Q0 20 15 6 L10 0 H-10 Z" fill="#9a5a1e" stroke="#f0cd7a" stroke-width="1.5"/>
+      <path d="M0 -2 Q8 -14 0 -26 Q-8 -14 0 -2Z" fill="#ffcf6b"/>
+      <circle cx="0" cy="-13" r="22" fill="url(#flame)"/>
+    </g>
+    <g transform="translate(520,858) scale(1.5)">
+      <ellipse cx="0" cy="0" rx="46" ry="30" fill="url(#aura)"/>
+      <path d="M-15 6 Q0 20 15 6 L10 0 H-10 Z" fill="#9a5a1e" stroke="#f0cd7a" stroke-width="1.5"/>
+      <path d="M0 -2 Q8 -14 0 -26 Q-8 -14 0 -2Z" fill="#ffcf6b"/>
+      <circle cx="0" cy="-13" r="22" fill="url(#flame)"/>
+    </g>
+    <g transform="translate(1080,858) scale(1.5)">
+      <ellipse cx="0" cy="0" rx="46" ry="30" fill="url(#aura)"/>
+      <path d="M-15 6 Q0 20 15 6 L10 0 H-10 Z" fill="#9a5a1e" stroke="#f0cd7a" stroke-width="1.5"/>
+      <path d="M0 -2 Q8 -14 0 -26 Q-8 -14 0 -2Z" fill="#ffcf6b"/>
+      <circle cx="0" cy="-13" r="22" fill="url(#flame)"/>
+    </g>
+    <g transform="translate(1280,830) scale(1.5)">
+      <ellipse cx="0" cy="0" rx="46" ry="30" fill="url(#aura)"/>
+      <path d="M-15 6 Q0 20 15 6 L10 0 H-10 Z" fill="#9a5a1e" stroke="#f0cd7a" stroke-width="1.5"/>
+      <path d="M0 -2 Q8 -14 0 -26 Q-8 -14 0 -2Z" fill="#ffcf6b"/>
+      <circle cx="0" cy="-13" r="22" fill="url(#flame)"/>
+    </g>
+  </g>
+
+  <!-- Floor reflection -->
+  <rect x="0" y="760" width="1600" height="140" fill="#0d0507" fill-opacity=".35"/>
+  <rect width="1600" height="900" fill="url(#glow)" opacity=".55"/>
+</svg>

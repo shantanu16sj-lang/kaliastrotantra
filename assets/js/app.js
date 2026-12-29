@@ -533,7 +533,7 @@
     });
     sel.addEventListener("change", () => {
       selectedService = Number(sel.value) || 0;
-      $("#formPrice").textContent = inr(SERVICES[selectedService].price);
+      if ($("#formPrice")) $("#formPrice").textContent = inr(SERVICES[selectedService].price);
       renderServices();
       renderUpi("#upiFormBox", "#upiFormBtn", "#upiFormQr", "#upiFormAmount", SERVICES[selectedService], null);
       $("#f-service").classList.remove("invalid");
@@ -560,17 +560,17 @@
     if (serviceIdx != null && serviceIdx >= 0) {
       selectedService = serviceIdx;
       $("#inService").value = String(serviceIdx);
-      $("#formPrice").textContent = inr(SERVICES[selectedService].price);
+      if ($("#formPrice")) $("#formPrice").textContent = inr(SERVICES[selectedService].price);
       renderServices();
     } else {
       $("#inService").value = String(selectedService);
-      $("#formPrice").textContent = inr(SERVICES[selectedService].price);
+      if ($("#formPrice")) $("#formPrice").textContent = inr(SERVICES[selectedService].price);
     }
     summary.classList.remove("show");
     form.hidden = false;
     form.reset();
     $("#inService").value = String(selectedService);
-    $("#formPrice").textContent = inr(SERVICES[selectedService].price);
+    if ($("#formPrice")) $("#formPrice").textContent = inr(SERVICES[selectedService].price);
     renderUpi("#upiFormBox", "#upiFormBtn", "#upiFormQr", "#upiFormAmount", SERVICES[selectedService], null);
     $$(".field.invalid").forEach((f) => f.classList.remove("invalid"));
     selectedDateIdx = 0;
@@ -905,7 +905,7 @@
   observeReveals();
 
   // WhatsApp floating / sticky links with source greeting
-  const greeting = "ॐ नमस्ते, मुझे " + C.name + " में परामर्श बुक करना है।";
+  const greeting = "ॐ काली, मुझे " + C.name + " में परामर्श बुक करना है।";
   $("#stickyWa").href = waLink(greeting);
   $("#waFloat").href = waLink(greeting);
   const telLink = $('.sticky-bar a[href^="tel:"]');

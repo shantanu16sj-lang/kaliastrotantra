@@ -44,3 +44,5 @@
 .hero{padding-top:14px!important}
 .hero .shloka{margin-top:0!important}
 @media(min-width:768px){.hd-final .hd-logo{width:72px!important;height:72px!important;flex-basis:72px!important}.hd-final .hd-name{font-size:24px!important}.hd-final .hd-nav a{font-size:15px!important}}
+.hero{padding-top:0!important}
+.hero.shloka{margin-top:revert!important}

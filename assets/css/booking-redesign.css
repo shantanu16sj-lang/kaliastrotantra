@@ -74,3 +74,4 @@ body{padding-bottom:64px}
 .bottom-bar .bb-wa{flex:1.25 1 0!important}
 #bookingPage input,#bookingPage textarea{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
 .sticky-bar.bottom-bar{left:0!important;right:0!important;bottom:0!important}
+#bookingPage #successBox[hidden],#bookingPage .success-box[hidden]{display:none!important}

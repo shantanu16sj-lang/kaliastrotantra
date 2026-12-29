@@ -34,3 +34,13 @@
 .hero.gold-line{display:none!important}
 .gold-line{display:none!important}
 .ornament{display:none!important}
+.hd-final .hd-logo{width:66px!important;height:66px!important;flex:0 0 66px!important}
+.hd-final .hd-row{gap:9px!important}
+.hd-final .hd-name{font-size:min(3.9vw,20px)!important;white-space:nowrap!important}
+.hd-final .hd-nav{gap:2px!important}
+.hd-final .hd-nav a{font-size:min(2.85vw,14px)!important;white-space:nowrap!important}
+.hd-final .hd-nav a:not(:last-child)::after{margin-left:2px!important}
+.hd-final .hd-nav a.hd-book{padding:6px 8px!important;white-space:nowrap!important}
+.hero{padding-top:14px!important}
+.hero .shloka{margin-top:0!important}
+@media(min-width:768px){.hd-final .hd-logo{width:72px!important;height:72px!important;flex-basis:72px!important}.hd-final .hd-name{font-size:24px!important}.hd-final .hd-nav a{font-size:15px!important}}

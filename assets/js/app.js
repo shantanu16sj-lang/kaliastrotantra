@@ -905,7 +905,7 @@
   observeReveals();
 
   // WhatsApp floating / sticky links with source greeting
-  const greeting = "ॐ काली, मुझे " + C.name + " में परामर्श बुक करना है।";
+  const greeting = "ॐ काली, मुझे " + C.name + " में परामर्श book करवाना है।";
   $("#stickyWa").href = waLink(greeting);
   $("#waFloat").href = waLink(greeting);
   const telLink = $('.sticky-bar a[href^="tel:"]');

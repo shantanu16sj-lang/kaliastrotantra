@@ -88,7 +88,7 @@ OG image के लिए `og:image` / `twitter:image` URL को **absolute HTT
 
 1. `assets/js/data.js` में WhatsApp नंबर (`CONFIG.whatsapp`), UPI ID (`CONFIG.UPI.id`), समय और सोशल लिंक एक बार verify करें।
 2. `?testwa=` के बिना normal URL पर booking submit करें — `wa.me/917568567131` और `upi://pay?pa=teamkaaliastrotantra@axl...` जाँच लें।
-3. **Domain मिलने पर** `index.html` (`canonical`), `sitemap.xml` (`<loc>`) और `robots.txt` (`Sitemap:`) में `https://kaaliastrosadhnapeeth.in/` को अपने असली domain से बदलें। OG/Twitter preview के लिए `og:image` को absolute URL (`https://आपका-डोमेन/assets/images/og-image.jpg`) कर दें।
+3. **Domain मिलने पर** `index.html` (`canonical`), `sitemap.xml` (`<loc>`) और `robots.txt` (`Sitemap:`) में `https://www.kalisadhnapeeth.com/` को अपने असली domain से बदलें। OG/Twitter preview के लिए `og:image` को absolute URL (`https://www.kalisadhnapeeth.com/assets/images/og-image.jpg`) कर दें।
 4. `_headers` / HTTPS सुनिश्चित करें (Netlify/Vercel/GitHub Pages सब HTTPS देते हैं)।
 5. **Google Sheets:** `CONFIG.SHEETS.url` में Apps Script `/exec` URL paste करें, 1 test booking + 1 शिविर registration + 1 payment declaration भरकर 5 tabs में rows verify करें।
 6. पीठ के फ़ोन पर 1 असली test booking करके WhatsApp मैसेज + UPI amount + QR scan verify करें।
@@ -112,7 +112,7 @@ OG image के लिए `og:image` / `twitter:image` URL को **absolute HTT
 2. **Configure Project:** Framework Preset = **Other** (auto-detect), **Build Command खाली**, **Output Directory = `./`** (root), Install Command खाली → **Deploy**।
 3. ~30 सेकंड में `https://<project>.vercel.app` live हो जाएगा। Custom domain आने पर **Project Settings → Domains → Add** करें।
 
-> Domain मिलने के बाद `index.html` (`canonical`, `og:image`, `twitter:image`), `sitemap.xml` और `robots.txt` में `https://kaaliastrosadhnapeeth.in/` / relative OG URL को अपने असली domain से बदलें, फिर **Redeploy** करें।
+> Domain मिलने के बाद `index.html` (`canonical`, `og:image`, `twitter:image`), `sitemap.xml` और `robots.txt` में `https://www.kalisadhnapeeth.com/` / relative OG URL को अपने असली domain से बदलें, फिर **Redeploy** करें।
 
 **Netlify / GitHub Pages** पर भी यही folder बिना build command के चलता है।
 
@@ -152,7 +152,7 @@ OG image के लिए `og:image` / `twitter:image` URL को **absolute HTT
 
 ### 4) Portal-wise traffic ke liye tagged links (ज़रूरी)
 Instagram/YouTube/Facebook के in-app browser referrer हटा देते हैं, isliye har platform ke link me tag lagayें:
-- Instagram bio: `https://आपका-डोमेन/?utm_source=instagram`
+- Instagram bio: `https://www.kalisadhnapeeth.com/?utm_source=instagram`
 - YouTube description: `.../?utm_source=youtube`
 - Facebook post: `.../?utm_source=facebook`
 - WhatsApp broadcast: `.../?utm_source=whatsapp`

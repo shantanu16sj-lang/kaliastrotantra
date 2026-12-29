@@ -166,7 +166,7 @@ Instagram/YouTube/Facebook के in-app browser referrer हटा देते
 - सेवा बदलते ही `upi://pay` link और QR **दोनों** का `am=` amount अपने आप बदलता है (जैसे कुंडली विश्लेषण → `am=1300`, तंत्र परामर्श → `am=1700`)
 - Booking submit के बाद `tn=` में `KASP-XXXXXX | Consultancy Dakshina` जुड़ जाता है ताकि भुगतान का मिलान हो सके
 - **कोई payment gateway / API नहीं** — सीधा UPI deep link + locally generated QR; पुष्टि WhatsApp पर होती है
-- **Mobile (≤680px / touch):** QR **दिखता नहीं** — सीधा "UPI App में खोलें · सीधे Pay करें" बटन दिखता है; दबाते ही GPay / PhonePe / Paytm / BHIM में amount pre-filled खुलता है (scan की ज़रूरत नहीं) · **Desktop:** offline QR दिखता है, फ़ोन से scan करें
+- **Mobile (≤680px / touch):** QR **default छिपा** रहता है — "**Pay with UPI**" बटन दबाते ही GPay / PhonePe / Paytm / BHIM में amount pre-filled खुलता है (scan की ज़रूरत नहीं); अगर QR चाहिए तो "**Generate QR**" बटन से QR generate/show हो जाता है (दूसरे डिवाइस से scan करने के लिए) · **Desktop:** "Pay with UPI" + "UPI ID Copy करें" + offline QR दिखता है
 - UPI ID बदलनी हो तो सिर्फ `data.js` में `CONFIG.UPI.id` बदलें — सभी links, QR, टेक्स्ट और WhatsApp मैसेज अपने आप अपडेट हो जाएँगे
 
 ## Agla optional upgrade

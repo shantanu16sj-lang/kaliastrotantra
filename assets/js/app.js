@@ -622,6 +622,16 @@
     renderUpi("#upiFormBox", "#upiFormBtn", "#upiFormQr", "#upiFormAmount", SERVICES[selectedService], null);
     $("#copyUpiForm").addEventListener("click", () => copyText(C.UPI.id, "✓ UPI ID copy हो गया।"));
     $("#copyUpiSummary").addEventListener("click", () => copyText(C.UPI.id, "✓ UPI ID copy हो गया।"));
+    const bindQrToggle = (btnSel, boxSel) => {
+      const btn = $(btnSel), box = $(boxSel);
+      btn.addEventListener("click", () => {
+        const open = box.classList.toggle("qr-open");
+        btn.textContent = open ? "QR छिपाएँ" : "Generate QR";
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+    };
+    bindQrToggle("#qrToggleForm", "#upiFormBox");
+    bindQrToggle("#qrToggleSummary", "#upiSummaryBox");
 
     ["#inName", "#inPhone", "#inDob", "#inService"].forEach((sel) => {
       $(sel).addEventListener("input", () => $(sel).closest(".field").classList.remove("invalid"));

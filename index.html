@@ -486,10 +486,11 @@
         <div class="upi-box" id="upiFormBox" hidden>
           <div class="upi-head"><span>💳 UPI से दक्षिणा दें</span><strong id="upiFormAmount">₹1,300</strong></div>
           <div class="upi-body">
-            <p class="upi-mobile-hint">📱 नीचे दबाते ही सीधे UPI ऐप खुलेगा — रकम auto-fill होगी, QR scan की ज़रूरत नहीं।</p>
+            <p class="upi-mobile-hint">📱 “Pay with UPI” दबाते ही रकम auto-fill होकर UPI खुलेगा · QR चाहिए तो “Generate QR” दबाएँ।</p>
             <div class="upi-actions">
-              <a class="btn btn-upi" id="upiFormBtn" href="#" rel="noopener">UPI App में खोलें · सीधे Pay करें</a>
-              <button class="btn btn-ghost" id="copyUpiForm" type="button">UPI ID Copy करें</button>
+              <a class="btn btn-upi" id="upiFormBtn" href="#" rel="noopener">Pay with UPI</a>
+              <button class="btn btn-ghost btn-copy-upi" id="copyUpiForm" type="button">UPI ID Copy करें</button>
+              <button class="btn btn-ghost btn-qr-toggle" id="qrToggleForm" type="button" aria-expanded="false" aria-controls="upiFormQr">Generate QR</button>
             </div>
             <div class="upi-qr" id="upiFormQr"></div>
             <p class="upi-note"><span class="upi-note-desktop">UPI ID <b data-upi-id>teamkaaliastrotantra@axl</b> · रकम आपकी चुनी हुई सेवा के अनुसार अपने आप भर जाएगी · Desktop पर QR scan करें, भुगतान के बाद WhatsApp पर विवरण भेजें।</span><span class="upi-note-mobile">UPI ID <b data-upi-id>teamkaaliastrotantra@axl</b> · रकम अपने आप भर जाएगी · भुगतान के बाद WhatsApp पर विवरण भेजें।</span></p>
@@ -511,10 +512,11 @@
         <div class="upi-box" id="upiSummaryBox" hidden>
           <div class="upi-head"><span>💳 UPI से दक्षिणा दें · Amount auto-filled</span><strong id="upiSummaryAmount">₹1,300</strong></div>
           <div class="upi-body">
-            <p class="upi-mobile-hint">📱 नीचे दबाते ही सीधे UPI ऐप खुलेगा — रकम auto-fill होगी, QR scan की ज़रूरत नहीं।</p>
+            <p class="upi-mobile-hint">📱 “Pay with UPI” दबाते ही रकम auto-fill होकर UPI खुलेगा · QR चाहिए तो “Generate QR” दबाएँ।</p>
             <div class="upi-actions">
-              <a class="btn btn-upi" id="upiSummaryBtn" href="#" rel="noopener">UPI App में खोलें · सीधे Pay करें</a>
-              <button class="btn btn-ghost" id="copyUpiSummary" type="button">UPI ID Copy करें</button>
+              <a class="btn btn-upi" id="upiSummaryBtn" href="#" rel="noopener">Pay with UPI</a>
+              <button class="btn btn-ghost btn-copy-upi" id="copyUpiSummary" type="button">UPI ID Copy करें</button>
+              <button class="btn btn-ghost btn-qr-toggle" id="qrToggleSummary" type="button" aria-expanded="false" aria-controls="upiSummaryQr">Generate QR</button>
             </div>
             <div class="upi-qr" id="upiSummaryQr"></div>
             <p class="upi-note"><span class="upi-note-desktop">UPI ID <b data-upi-id>teamkaaliastrotantra@axl</b> · अमाउंट चुनी हुई सेवा के अनुसार तय है · Desktop पर QR scan करें। भुगतान के बाद WhatsApp पर विवरण भेजें।</span><span class="upi-note-mobile">UPI ID <b data-upi-id>teamkaaliastrotantra@axl</b> · अमाउंट अपने आप तय है · भुगतान के बाद WhatsApp पर विवरण भेजें।</span></p>

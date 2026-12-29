@@ -503,12 +503,15 @@ input[type="date"], input[type="time"], input[type="text"], input[type="tel"], s
 .upi-note b { color: var(--gold2); word-break: break-all; }
 .upi-mobile-hint { display: none; color: var(--gold2); font-size: .9rem; font-weight: 600; margin: 0 0 12px !important; max-width: none !important; }
 .upi-note-mobile { display: none; }
+.btn-qr-toggle { display: none; }
 
-/* Mobile / touch: QR छिपाएँ, सीधा UPI App deep link (बिना scan के भुगतान) */
+/* Mobile / touch: QR default छिपा, "Pay with UPI" सीधा deep link; "Generate QR" से QR खुले */
 @media (max-width: 680px), (pointer: coarse) {
   .upi-qr { display: none !important; }
-  .upi-note-desktop { display: none; }
-  .upi-note-mobile, .upi-mobile-hint { display: block; }
+  .upi-box.qr-open .upi-qr { display: inline-block !important; }
+  .upi-note-desktop, .btn-copy-upi { display: none; }
+  .upi-note-mobile, .upi-mobile-hint, .btn-qr-toggle { display: inline-flex; }
+  .upi-mobile-hint { display: block; }
   .upi-actions { flex-direction: column; }
   .upi-actions .btn { width: 100%; min-height: 52px; }
   .upi-actions .btn-upi { order: -1; font-size: 1rem; font-weight: 800; }

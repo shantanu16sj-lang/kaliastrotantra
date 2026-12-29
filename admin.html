@@ -7,7 +7,7 @@
 <title>Admin Dashboard — Kaali Astro Spiritual Sadhna Peeth</title>
 <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#fff8ec;background:linear-gradient(rgba(13,5,7,.55),rgba(13,5,7,.78)),url('assets/images/site-bg.webp') center 30%/cover no-repeat fixed;min-height:100vh}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#fff8ec;background:linear-gradient(rgba(13,5,7,.18),rgba(13,5,7,.42)),url('assets/images/site-bg.webp') center top/100% auto repeat-y;min-height:100vh}
 .wrap{max-width:980px;margin:0 auto;padding:28px 16px 60px;text-align:center}
 .logo{width:84px;height:84px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 10px;border:2px solid #d4af37}
 h1{margin:4px 0;font-size:clamp(24px,5vw,38px);color:#ffe9b0;text-shadow:0 2px 12px #000}
@@ -47,7 +47,7 @@ a{color:#9be7ff}.hidden{display:none}
 var btn=document.getElementById('loginBtn'),msg=document.getElementById('msg');
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function platform(s){s=String(s||'').toLowerCase();if(s.indexOf('insta')>-1)return'Instagram';if(s.indexOf('you')>-1)return'YouTube';if(s.indexOf('face')>-1||s==='fb')return'Facebook';if(s.indexOf('whats')>-1||s==='wa')return'WhatsApp';return'Direct';}
-function dayKey(v){var d=new Date(v);if(!isNaN(d))return d.toISOString().slice(0,10);var m=String(v||'').match(/(\d{4})-(\d{2})-(\d{2})/);return m?m[0]:'';}
+function dayKey(v){var s=String(v||'');var m=s.match(/(\d{4})-(\d{2})-(\d{2})/);if(m)return m[0];var months={'जन':'01','फ़र':'02','फर':'02','मार्च':'03','अप्रै':'04','मई':'05','जून':'06','जुल':'07','अग':'08','सित':'09','अक्टू':'10','नव':'11','दिस':'12'};var n=s.match(/(\d{1,2})\D+(\d{4})/);if(n){for(var k in months){if(s.indexOf(k)>-1)return n[2]+'-'+months[k]+'-'+('0'+n[1]).slice(-2);}}var d=new Date(v);return isNaN(d)?'':d.toISOString().slice(0,10);}
 btn.addEventListener('click',function(){
 var pw=document.getElementById('pw').value;
 if(!pw){msg.textContent='Password डालिए।';return;}
@@ -84,4 +84,3 @@ document.getElementById('pw').addEventListener('keydown',function(e){if(e.key===
 </script>
 </body>
 </html>
-<style>body{background:linear-gradient(rgba(13,5,7,.18),rgba(13,5,7,.42)),url('assets/images/site-bg.webp') center top/100% auto repeat-y !important;}</style>

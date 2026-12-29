@@ -55,3 +55,7 @@
 @media(min-width:768px){.hd-final .hd-logo{width:60px!important;height:60px!important;flex-basis:60px!important}.hd-final .hd-name{font-size:24px!important}.hd-final .hd-nav a{font-size:15px!important}}
 .site-header.hd-final{background-image:linear-gradient(rgba(20,0,8,.62),rgba(20,0,8,.62)),url('../images/site-bg.webp')!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
 .site-header.hd-final{background-image:linear-gradient(rgba(20,0,8,.38),rgba(20,0,8,.38)),url('../images/site-bg.webp')!important}
+.svc-card{border:1.5px solid #c9972f!important;border-radius:16px!important;cursor:pointer;background:linear-gradient(160deg,rgba(92,10,30,.85),rgba(43,2,13,.92))!important}
+.svc-card .svc-detail{margin-top:10px;padding-top:10px;border-top:1px solid rgba(245,196,81,.45);color:#fff3d6;font-size:14px;line-height:1.55;text-align:left}
+.svc-card .svc-detail ul{margin:0;padding-left:18px}
+.svc-card .svc-detail li{margin:3px 0}

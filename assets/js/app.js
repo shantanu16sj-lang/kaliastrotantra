@@ -918,3 +918,4 @@
   }
 })();
  (function(){var i=document.getElementById('inNumDob');if(!i)return;i.type='text';i.inputMode='numeric';i.placeholder='DD/MM/YYYY';i.setAttribute('aria-label','जन्मतिथि (दिन/महीना/साल)');document.addEventListener('click',function(e){if(e.target&&e.target.id==='btnNum'){var m=(i.value||'').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m){i.dataset.display=i.value;i.value=m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');setTimeout(function(){if(i.dataset.display)i.value=i.dataset.display;},0);}}},true);})();
+ document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('#btnNum'):null;if(b){var i=document.getElementById('inNumDob');var p=(i.value||'').trim().split('/');if(p.length===3){var d=i.value;i.value=p[2]+'-'+p[1].padStart(2,'0')+'-'+p[0].padStart(2,'0');setTimeout(function(){i.value=d;},300);}}},true);

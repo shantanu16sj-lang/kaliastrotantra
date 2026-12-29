@@ -59,3 +59,8 @@
 .svc-card .svc-detail{margin-top:10px;padding-top:10px;border-top:1px solid rgba(245,196,81,.45);color:#fff3d6;font-size:14px;line-height:1.55;text-align:left}
 .svc-card .svc-detail ul{margin:0;padding-left:18px}
 .svc-card .svc-detail li{margin:3px 0}
+.svc-card .svc-detail{border:0!important;background:transparent!important;background-image:none!important;text-align:center!important;padding:14px 6px 6px!important;flex-basis:100%}
+.svc-detail .svc-ico{font-size:42px;line-height:1.1}
+.svc-detail .svc-name{color:#f5c451;font-size:21px;font-weight:800;margin:6px 0}
+.svc-detail .svc-desc{color:#fff3d6;font-size:15.5px;line-height:1.65;margin:0 auto 14px;max-width:520px}
+.svc-detail .svc-book{display:inline-block;background:linear-gradient(145deg,#ffd873,#d99a16);color:#3a0a12!important;font-weight:900;text-decoration:none;border-radius:999px;padding:12px 34px;font-size:16px}

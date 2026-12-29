@@ -72,3 +72,5 @@ body{padding-bottom:64px}
 #bookingPage .upi-box{background:transparent;border:0;padding:0;margin:0 0 11px;color:#eafff1}
 .bottom-bar a{white-space:nowrap!important;font-size:16px!important;padding-left:6px!important;padding-right:6px!important}
 .bottom-bar .bb-wa{flex:1.25 1 0!important}
+#bookingPage input,#bookingPage textarea{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+.sticky-bar.bottom-bar{left:0!important;right:0!important;bottom:0!important}

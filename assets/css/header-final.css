@@ -65,3 +65,4 @@
 .svc-detail .svc-desc{color:#fff3d6;font-size:15.5px;line-height:1.65;margin:0 auto 14px;max-width:520px}
 .svc-detail .svc-book{display:inline-block;background:linear-gradient(145deg,#ffd873,#d99a16);color:#3a0a12!important;font-weight:900;text-decoration:none;border-radius:999px;padding:12px 34px;font-size:16px}
 .hero{opacity:1!important;visibility:visible!important}.hero img{opacity:1!important;visibility:visible!important}body{background-image:linear-gradient(rgba(24,2,10,.55),rgba(24,2,10,.72)),url('../images/site-bg.webp')!important;background-size:cover!important;background-position:center top!important;background-attachment:fixed!important}
+body{background-image:linear-gradient(rgba(24,2,10,.32),rgba(24,2,10,.48)),url('../images/site-bg.webp')!important}main,section,.hero,.hero-inner{background-color:transparent!important;border:0!important;outline:0!important;box-shadow:none!important}html,body{border:0!important;outline:0!important}

@@ -321,7 +321,7 @@ h3.display { color: var(--gold2); font-size: 1.45rem; }
 .tab.active { background: linear-gradient(135deg, var(--gold2), var(--gold)); color: #2a1602; border-color: transparent; }
 .tab-panel {
   background: var(--panel); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 26px;
-}
+
 .tab-panel .shloka { color: var(--gold2); font-size: 1.2rem; margin: 8px 0 14px; }
 .shivir-card {
   margin: 26px 0 18px; padding: 30px 22px; background: var(--panel);
@@ -644,3 +644,4 @@ body.booking-open .sticky-bar, body.booking-open .wa-float { display: none; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
   .reveal { opacity: 1; transform: none; }
 }
+.booking-page{background:linear-gradient(rgba(13,5,7,.16),rgba(13,5,7,.34)),url("../images/site-bg.webp") center top/100% auto repeat-y !important;}

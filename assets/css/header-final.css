@@ -83,3 +83,11 @@ body::after{background:linear-gradient(180deg,rgba(10,4,5,.28),rgba(10,4,5,.42))
 .sticky-cta .cta-wa .cta-ic{background:#25d366!important}
 .sticky-cta .cta-wa .cta-ic img{width:20px!important;height:20px!important;max-width:20px!important;max-height:20px!important;object-fit:contain!important;display:block!important;filter:brightness(0) invert(1)!important;margin:0!important;padding:0!important}
 }
+/* Approved footer: thin golden lines + Palatino Peeth name */
+.site-footer .footer-brand b,.site-footer .footer-bottom{font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif!important;letter-spacing:.06em!important}
+.site-footer .footer-brand b{font-size:calc(1.1rem + 3px)!important}
+.site-footer .footer-bottom{position:relative!important}
+.site-footer .footer-bottom::before,.site-footer .footer-bottom::after{content:""!important;display:block!important;width:min(88%,420px)!important;height:1px!important;background:linear-gradient(90deg,transparent,#c9a227,transparent)!important;border:0!important}
+.site-footer .footer-bottom::before{margin:0 auto 14px!important}
+.site-footer .footer-bottom::after{margin:14px auto 0!important}
+@media(max-width:767px){.site-footer{padding-bottom:104px!important}}

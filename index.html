@@ -657,3 +657,34 @@ document.body.appendChild(box);
 <script>(function(){function fix(){document.querySelectorAll('#rashiGrid .rashi-btn .sym').forEach(function(s){s.remove();});}fix();new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});})();</script>
 <style id="final-approved-fix">@media(max-width:640px){.hero-actions{display:flex!important;flex-wrap:nowrap!important;gap:10px!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}.hero-actions .btn{flex:1 1 0!important;min-width:0!important;width:auto!important;white-space:nowrap!important;text-align:center!important;padding-left:6px!important;padding-right:6px!important;font-size:13.5px!important;letter-spacing:0!important;box-sizing:border-box!important;overflow:hidden!important}.rashi-btn{height:107px!important;min-height:107px!important;box-sizing:border-box!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important}.rashi-btn .sym{display:none!important}.rashi-btn img.rashi-final-icon{width:38px!important;height:38px!important;max-width:65%!important;object-fit:contain!important;display:block!important;margin:0 auto!important;filter:sepia(1) saturate(3.2) hue-rotate(2deg) brightness(1.08) drop-shadow(0 2px 5px rgba(212,175,55,.45))!important}.rashi-btn b{display:block!important}.sticky-bar{border-top:1px solid rgba(212,175,55,.75)!important;display:flex!important;flex-wrap:nowrap!important;gap:10px!important;box-sizing:border-box!important}.sticky-bar a{flex:1 1 0!important;min-width:0!important;width:auto!important;white-space:nowrap!important;text-align:center!important;box-sizing:border-box!important}.sticky-bar .sticky-call{background:linear-gradient(180deg,#f0d27a,#d4af37)!important;color:#241a05!important}.sticky-bar .sticky-wa{background:#25d366!important;color:#062b16!important}}</style><script>(function(){var codes=['1f40f','1f402','1f46b','1f980','1f981','1f469','2696','1f982','1f3f9','1f410','1f3fa','1f41f'];function fix(){document.querySelectorAll('.rashi-btn').forEach(function(btn,i){var name=btn.querySelector('b');var label=name?name.textContent:btn.textContent.trim();btn.innerHTML='';var img=document.createElement('img');img.className='rashi-final-icon';img.alt='';img.src='https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/'+codes[i%12]+'.png';btn.appendChild(img);var b=document.createElement('b');b.textContent=label;btn.appendChild(b);});}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){setTimeout(fix,50);});}else{setTimeout(fix,50);}setTimeout(fix,800);})();</script>
 <style>@media(max-width:640px){.sticky-bar{border-top:1px solid rgba(212,175,55,.8)!important}.sticky-bar .btn-gold{background:linear-gradient(180deg,#f0d27a,#d4af37)!important;color:#241a05!important;flex:1 1 0!important;white-space:nowrap!important}.sticky-bar .btn-green{background:#25d366!important;color:#062b16!important;flex:1 1 0!important;white-space:nowrap!important}}</style>
+<style id="real-golden-rashi">
+#rashiGrid .sym{font-size:0!important;line-height:0!important;display:flex!important;justify-content:center!important;align-items:center!important}
+#rashiGrid .sym img{display:none!important}
+#rashiGrid .sym::after{content:"";display:block;width:54px;height:54px;border-radius:10px;background-image:url("assets/images/media-generation-mobile-website-demo-vertical-p-0-5418e0a0-0f48-4608-a1a6-286e6d66a030.webp");background-size:438% 974%;background-repeat:no-repeat;filter:none!important}
+#rashiGrid button:nth-child(1) .sym::after{background-position:1.4% 32.9%}
+#rashiGrid button:nth-child(2) .sym::after{background-position:33.8% 32.9%}
+#rashiGrid button:nth-child(3) .sym::after{background-position:66.2% 32.9%}
+#rashiGrid button:nth-child(4) .sym::after{background-position:98.6% 32.9%}
+#rashiGrid button:nth-child(5) .sym::after{background-position:1.4% 51.1%}
+#rashiGrid button:nth-child(6) .sym::after{background-position:33.8% 51.1%}
+#rashiGrid button:nth-child(7) .sym::after{background-position:66.2% 51.1%}
+#rashiGrid button:nth-child(8) .sym::after{background-position:98.6% 51.1%}
+#rashiGrid button:nth-child(9) .sym::after{background-position:1.4% 69.9%}
+#rashiGrid button:nth-child(10) .sym::after{background-position:33.8% 69.9%}
+#rashiGrid button:nth-child(11) .sym::after{background-position:66.2% 69.9%}
+#rashiGrid button:nth-child(12) .sym::after{background-position:98.6% 69.9%}
+#rashiDetail .big-sym{width:76px!important;height:76px!important;flex:0 0 76px!important;font-size:0!important;color:transparent!important;background-color:transparent!important;background-image:url("assets/images/media-generation-mobile-website-demo-vertical-p-0-5418e0a0-0f48-4608-a1a6-286e6d66a030.webp")!important;background-size:438% 974%!important;background-repeat:no-repeat!important;border-radius:14px!important;border:1px solid rgba(212,175,55,.45)!important;filter:none!important}
+#rashiDetail .big-sym img{display:none!important}
+body:has(#rashiGrid button:nth-child(1)[aria-pressed="true"]) #rashiDetail .big-sym{background-position:1.4% 32.9%!important}
+body:has(#rashiGrid button:nth-child(2)[aria-pressed="true"]) #rashiDetail .big-sym{background-position:33.8% 32.9%!important}
+body:has(#rashiGrid button:nth-child(3)[aria-pressed="true"]) #rashiDetail .big-sym{background-position:66.2% 32.9%!important}
+body:has(#rashiGrid button:nth-child(4)[aria-pressed="true"]) #rashiDetail .big-sym{background-position:98.6% 32.9%!important}
+body:has(#rashiGrid button:nth-child(5)[aria-pressed="true"]) #rashiDetail .big-sym{background-position:1.4% 51.1%!important}
+body:has(#rashiGrid button:nth-child(6)[aria-pressed="true"]) #rashiDetail .big-sym{background-position:33.8% 51.1%!important}
+body:has(#rashiGrid button:nth-child(7)[aria-pressed="true"]) #rashiDetail .big-sym{background-position:66.2% 51.1%!important}
+body:has(#rashiGrid button:nth-child(8)[aria-pressed="true"]) #rashiDetail .big-sym{background-position:98.6% 51.1%!important}
+body:has(#rashiGrid button:nth-child(9)[aria-pressed="true"]) #rashiDetail .big-sym{background-position:1.4% 69.9%!important}
+body:has(#rashiGrid button:nth-child(10)[aria-pressed="true"]) #rashiDetail .big-sym{background-position:33.8% 69.9%!important}
+body:has(#rashiGrid button:nth-child(11)[aria-pressed="true"]) #rashiDetail .big-sym{background-position:66.2% 69.9%!important}
+body:has(#rashiGrid button:nth-child(12)[aria-pressed="true"]) #rashiDetail .big-sym{background-position:98.6% 69.9%!important}
+</style>

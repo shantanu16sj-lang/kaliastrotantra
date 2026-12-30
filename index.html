@@ -741,3 +741,18 @@ body:has(#rashiGrid button:nth-child(12)[aria-pressed="true"]) .big-sym{backgrou
 <script id="rashi-name-fix">
 (function(){var names=['मेष','वृषभ','मिथुन','कर्क','सिंह','कन्या','तुला','वृश्चिक','धनु','मकर','कुंभ','मीन'];function fix(){document.querySelectorAll('#rashiGrid button').forEach(function(btn,i){if(!names[i])return;btn.querySelectorAll('span.rashi-icon,img,canvas').forEach(function(el){el.remove()});var keep=btn.querySelector('b.rashi-name-fix');btn.querySelectorAll('b,span:not(.sym)').forEach(function(el){if(el!==keep)el.remove()});if(!keep){keep=document.createElement('b');keep.className='rashi-name-fix';btn.appendChild(keep)}if(keep.textContent!==names[i])keep.textContent=names[i];if(btn.lastElementChild!==keep)btn.appendChild(keep);btn.setAttribute('aria-label',names[i])})}fix();document.addEventListener('DOMContentLoaded',fix);setInterval(fix,500);document.addEventListener('click',function(){setTimeout(fix,50);setTimeout(fix,350)},true)})();
 </script>
+<style id="bottom-pill-final">
+.sticky-bar{position:fixed!important;left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;z-index:9999!important;display:flex!important;gap:0!important;padding:0!important;margin:0!important;background:transparent!important;border:0!important;border-radius:999px!important;overflow:hidden!important;box-shadow:0 10px 28px rgba(0,0,0,.35)!important}
+.sticky-bar>a{flex:1 1 0!important;min-width:0!important;height:58px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;padding:0 8px!important;margin:0!important;border:0!important;border-radius:0!important;white-space:nowrap!important;text-decoration:none!important;font-size:16px!important;font-weight:800!important;line-height:1!important;box-sizing:border-box!important}
+.sticky-bar>a:first-child{background:linear-gradient(180deg,#f6d365,#d4a017)!important;color:#3a2400!important}
+.sticky-bar>a:last-child{background:#25d366!important;color:#fff!important}
+.sticky-pill-icon{flex:0 0 34px!important;width:34px!important;height:34px!important;border-radius:50%!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important}
+.sticky-call-icon{background:#6b0f1a!important;color:#ffd76a!important;font-size:20px!important}
+.sticky-wa-logo{background:#128c4a!important}
+.sticky-wa-logo img{width:21px!important;height:21px!important;display:block!important;object-fit:contain!important;filter:brightness(0) invert(1)!important}
+.sticky-pill-label{white-space:nowrap!important}
+@media(max-width:360px){.sticky-bar>a{font-size:14px!important;gap:6px!important;padding:0 4px!important}.sticky-pill-icon{flex-basis:30px!important;width:30px!important;height:30px!important}}
+</style>
+<script id="bottom-pill-final-script">
+(function(){function fix(){var bar=document.querySelector('.sticky-bar');if(!bar)return;var links=bar.querySelectorAll('a');if(links.length<2)return;links[0].innerHTML='<span class="sticky-pill-icon sticky-call-icon" aria-hidden="true">☏</span><span class="sticky-pill-label">Call Now</span>';links[1].innerHTML='<span class="sticky-pill-icon sticky-wa-logo" aria-hidden="true"><img alt="" src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/whatsapp.svg"></span><span class="sticky-pill-label">WhatsApp Book</span>';}fix();window.addEventListener('load',fix);setTimeout(fix,600);setTimeout(fix,1800);})();
+</script>

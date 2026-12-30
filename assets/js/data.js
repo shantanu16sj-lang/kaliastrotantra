@@ -27,7 +27,7 @@ window.KASP.CONFIG = {
   /* Google Sheets auto-save: Apps Script Web App URL (/exec) नीचे paste करें।
      खाली रखने पर website बिना किसी error के सामान्य चलती है (WhatsApp + UPI)। */
   SHEETS: {
-    url: "https://script.google.com/macros/s/AKfycbxxKKfOwWqaGAvwRKkwHZXCFoYgXhoJ-SgLBq4V2jt8VcSCVYGE8GFcmEtkZALgERE4/exec",
+    url: "",
     token: "kasp-peeth-2026"
   },
   /* साधना शिविर पंजीकरण — घोषणा होने पर enabled: true करें */
@@ -335,3 +335,11 @@ window.KASP.PLACES = [
   ["Gangtok", "Sikkim", "गंगटोक"], ["Panaji", "Goa", "पणजी"], ["Margao", "Goa", "मडगांव"], ["Vasco da Gama", "Goa", "वास्को"],
   ["Port Blair", "Andaman & Nicobar", "पोर्ट ब्लेयर"], ["Puducherry", "Puducherry", "पुडुचेरी"]
 ];
+
+  /* ---------- Starter reviews (replace with real verified reviews) ---------- */
+  const REVIEWS = [
+    { name: "राहुल शर्मा", place: "दिल्ली", rating: 5, text: "योगी शाधनाथ जी ने बहुत शांति और स्पष्टता से मार्गदर्शन दिया। अनुभव बहुत अच्छा रहा।", date: "2026-11" },
+    { name: "पूजा", place: "जयपुर", rating: 5, text: "कुंडली विश्लेषण सटीक था और remedies भी सरल बताए। धन्यवाद।", date: "2026-10" },
+    { name: "अमित", place: "बीकानेर", rating: 5, text: "बातचीत सहज रही और सही दिशा मिली। माँ काली की कृपा बनी रहे।", date: "2026-09" }
+  ];
+  window.KASP.REVIEWS = REVIEWS;

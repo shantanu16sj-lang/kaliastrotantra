@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Kaali Astro Spiritual Sadhna Peeth — Stylesheet
-   Dark maroon & antique gold · mobile-first · accessible
+   Kaali Astro Spiritual Sadhna Peeth ΓÇö Stylesheet
+   Dark maroon & antique gold ┬╖ mobile-first ┬╖ accessible
    ========================================================================== */
 :root {
   --bg: #0d0507;
@@ -383,7 +383,7 @@ h3.display { color: var(--gold2); font-size: 1.45rem; }
 .site-footer a:hover { color: var(--gold2); }
 .site-footer small { color: var(--muted); font-size: .84rem; }
 
-/* Social cards — icon + handle, brand-accented */
+/* Social cards ΓÇö icon + handle, brand-accented */
 .social-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
 .site-footer .social-link {
   display: flex; align-items: center; gap: 11px; min-height: 60px;
@@ -505,7 +505,7 @@ input[type="date"], input[type="time"], input[type="text"], input[type="tel"], s
 .upi-note-mobile { display: none; }
 .btn-qr-toggle { display: none; }
 
-/* Mobile / touch: QR default छिपा, "Pay with UPI" सीधा deep link; "Generate QR" से QR खुले */
+/* Mobile / touch: QR default αñ¢αñ┐αñ¬αñ╛, "Pay with UPI" αñ╕αÑÇαñºαñ╛ deep link; "Generate QR" αñ╕αÑç QR αñûαÑüαñ▓αÑç */
 @media (max-width: 680px), (pointer: coarse) {
   .upi-qr { display: none !important; }
   .upi-box.qr-open .upi-qr { display: inline-block !important; }
@@ -647,3 +647,47 @@ body.booking-open .sticky-bar, body.booking-open .wa-float { display: none; }
 .booking-page{background:linear-gradient(rgba(13,5,7,.16),rgba(13,5,7,.34)),url("../images/site-bg.webp") center top/100% auto repeat-y !important;}
 [hidden]{display:none!important}.social-links{display:flex!important;gap:14px!important;justify-content:center!important}.social-icon{width:44px!important;height:44px!important;flex:0 0 44px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}.social-icon svg{width:22px!important;height:22px!important;max-width:22px!important}.japa-ring-wrap{position:relative!important;width:240px!important;height:240px!important;max-width:80vw!important;margin:0 auto!important}.japa-ring{width:240px!important;height:240px!important;max-width:80vw!important;display:block!important}.japa-ring circle{fill:none!important}.japa-count,.japa-ring-wrap>div{position:absolute!important;inset:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important}.booking-page{position:fixed!important;inset:0!important;z-index:300!important;overflow-y:auto!important;background:rgba(10,4,6,.96)!important;padding:18px 14px 90px!important}@media(max-width:680px){.site-header{height:auto!important}.site-header .wrap{display:flex!important;flex-wrap:wrap!important;gap:6px 10px!important;height:auto!important;padding-top:8px!important;padding-bottom:8px!important}.brand{flex:1 1 100%!important;min-width:0!important}.brand-name{font-size:17px!important;line-height:1.25!important}.nav-links{display:flex!important;flex:1 1 100%!important;flex-wrap:wrap!important;gap:4px 12px!important}.nav-links a{display:inline-flex!important;font-size:14px!important;padding:4px 2px!important;white-space:nowrap!important}} .booking-page{background:linear-gradient(rgba(10,4,6,.55),rgba(10,4,6,.75)),url('../../assets/img/temple-booking-bg.jpg') center/cover fixed!important} 
  @media(max-width:680px){.header-inner{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:4px 10px!important;height:auto!important;padding:8px 14px!important}.brand{flex:1 1 100%!important;min-width:0!important}.brand-name{font-size:16px!important;line-height:1.3!important;white-space:normal!important}.brand-sub{font-size:11px!important;white-space:normal!important}.site-nav{display:flex!important;flex:1 1 100%!important;flex-wrap:wrap!important;gap:2px 12px!important;align-items:center!important}.site-nav a{display:inline-flex!important;font-size:14px!important;padding:4px 2px!important;white-space:nowrap!important}.site-header{height:auto!important}}
+
+/* ---------- Reviews / Anubhav ---------- */
+.review-sec { background: linear-gradient(180deg, rgba(26,7,10,.35), rgba(58,15,24,.2)); }
+.review-layout { display: grid; gap: 22px; margin-top: 18px; }
+.review-form-panel, .review-list-panel {
+  background: linear-gradient(180deg, rgba(50,18,24,.9), rgba(26,8,12,.94));
+  border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow);
+  min-width: 0;
+}
+.review-card, .review-text, .review-meta { min-width: 0; overflow-wrap: anywhere; }
+.review-panel-title { font-size: 1.4rem; margin: 0 0 10px; color: var(--gold2); }
+.review-note { color: var(--muted); margin: 0 0 16px; font-size: .95rem; }
+.review-note b { color: var(--cream); }
+.review-privacy { color: var(--muted); font-size: .84rem; margin: 12px 0 0; }
+.star-pick { display: flex; gap: 6px; flex-wrap: wrap; }
+.star-btn {
+  width: 46px; height: 46px; border-radius: 10px; border: 1.5px solid var(--line);
+  background: #2a1015; color: #7a5a45; font-size: 1.7rem; line-height: 1; cursor: pointer;
+}
+.star-btn:hover, .star-btn.active { color: var(--gold2); border-color: var(--gold); background: #3a161c; }
+.star-btn:focus-visible { outline: 3px solid var(--gold2); outline-offset: 2px; }
+.review-done {
+  margin-top: 14px; padding: 18px; border-radius: 14px;
+  background: rgba(36, 100, 55, .18); border: 1px solid rgba(100, 190, 120, .35);
+}
+.review-done-msg { margin: 0 0 14px; color: #d9f0de; font-weight: 600; }
+.review-list { display: grid; gap: 14px; }
+.review-card {
+  background: rgba(246,232,213,.04); border: 1px solid var(--line); border-radius: 14px; padding: 16px;
+}
+.review-stars { color: var(--gold2); font-size: 1rem; letter-spacing: 2px; margin-bottom: 8px; }
+.review-text { color: var(--cream); margin: 0 0 10px; font-size: .96rem; line-height: 1.75; }
+.review-meta { color: var(--muted); font-size: .84rem; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.review-meta b { color: var(--gold2); }
+.review-badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px;
+  font-size: .72rem; font-weight: 700; background: rgba(212,164,55,.12); color: var(--gold2); border: 1px solid rgba(212,164,55,.28);
+}
+.review-empty { color: var(--muted); margin: 0; }
+@media (min-width: 900px) { .review-layout { grid-template-columns: 1fr 1fr; align-items: start; } }
+@media (max-width: 420px) {
+  .review-form-panel, .review-list-panel { padding: 16px; }
+  .star-btn { width: 44px; height: 44px; font-size: 1.5rem; }
+}

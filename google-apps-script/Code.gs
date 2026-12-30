@@ -41,6 +41,10 @@ const HEADERS = {
     'IST Timestamp', 'Event', 'Portal', 'Session ID', 'Landing', 'Device',
     'Viewport', 'src', 'utm_source', 'utm_medium', 'utm_campaign',
     'Referrer', 'Linked Ref', 'Service', 'Amount (₹)'
+  ],
+  'Reviews': [
+    'Ref Code', 'IST Timestamp', 'Name', 'Email', 'Rating', 'Review Text',
+    'Approved', 'Email Domain Check', 'Portal', 'utm_source', 'Referrer', 'Session ID'
   ]
 };
 
@@ -145,6 +149,16 @@ function doPost(e) {
           ]);
           break;
 
+        case 'review':
+          append_('Reviews', [
+            ref, t, name, String(d.email || '').trim().toLowerCase(), Number(d.rating) || 0,
+            String(d.text || '').trim().slice(0, 1000),
+            'Pending', d.emailDomainCheck || '', portal,
+            d.utmSource || d.src || '', d.referrer || '', sid
+          ]);
+          append_('Actions', [t, ref, 'Website', 'Review Submitted', '', '', '', '', 'Rating ' + (Number(d.rating) || 0) + '/5', sid]);
+          break;
+
         default:
           return respond_({ ok: false, error: 'unknown type' });
       }
@@ -167,7 +181,8 @@ function doGet(e) {
       Actions: sheet_('Actions').getLastRow() - 1,
       'Shivir Registrations': sheet_('Shivir Registrations').getLastRow() - 1,
       Payments: sheet_('Payments').getLastRow() - 1,
-      Traffic: sheet_('Traffic').getLastRow() - 1
+      Traffic: sheet_('Traffic').getLastRow() - 1,
+      Reviews: sheet_('Reviews').getLastRow() - 1
     }
   });
 }

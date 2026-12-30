@@ -185,7 +185,7 @@
 
     const key = hash.replace(/^#/, "");
     const view = HASH_TO_VIEW[key] || "home";
-    const scrollTo = ["parichay", "shivir", "jhalak"].includes(key) ? key : null;
+    const scrollTo = ["parichay", "shivir", "jhalak", "reviews"].includes(key) ? key : null;
     showView(view, { scrollTo, instant: !!initial });
   }
 
@@ -533,7 +533,7 @@
     });
     sel.addEventListener("change", () => {
       selectedService = Number(sel.value) || 0;
-      if ($("#formPrice")) $("#formPrice").textContent = inr(SERVICES[selectedService].price);
+      $("#formPrice").textContent = inr(SERVICES[selectedService].price);
       renderServices();
       renderUpi("#upiFormBox", "#upiFormBtn", "#upiFormQr", "#upiFormAmount", SERVICES[selectedService], null);
       $("#f-service").classList.remove("invalid");
@@ -560,17 +560,17 @@
     if (serviceIdx != null && serviceIdx >= 0) {
       selectedService = serviceIdx;
       $("#inService").value = String(serviceIdx);
-      if ($("#formPrice")) $("#formPrice").textContent = inr(SERVICES[selectedService].price);
+      $("#formPrice").textContent = inr(SERVICES[selectedService].price);
       renderServices();
     } else {
       $("#inService").value = String(selectedService);
-      if ($("#formPrice")) $("#formPrice").textContent = inr(SERVICES[selectedService].price);
+      $("#formPrice").textContent = inr(SERVICES[selectedService].price);
     }
     summary.classList.remove("show");
     form.hidden = false;
     form.reset();
     $("#inService").value = String(selectedService);
-    if ($("#formPrice")) $("#formPrice").textContent = inr(SERVICES[selectedService].price);
+    $("#formPrice").textContent = inr(SERVICES[selectedService].price);
     renderUpi("#upiFormBox", "#upiFormBtn", "#upiFormQr", "#upiFormAmount", SERVICES[selectedService], null);
     $$(".field.invalid").forEach((f) => f.classList.remove("invalid"));
     selectedDateIdx = 0;
@@ -748,6 +748,156 @@
   }
 
   /* ========================================================================
+     REVIEWS / ANUBHAV (genuine email check + local moderation + Sheets)
+     ======================================================================== */
+    function initReviews() {
+    const list = $("#reviewList");
+    const form = $("#reviewForm");
+    if (!list || !form) return;
+    const REVIEWS = (window.KASP && window.KASP.REVIEWS) || [];
+    const LS_KEY = "kasp_reviews_v1";
+    let selectedRating = 0;
+
+    function loadLocal() {
+      try { const v = JSON.parse(localStorage.getItem(LS_KEY) || "[]"); return Array.isArray(v) ? v : []; }
+      catch (e) { return []; }
+    }
+    function saveLocal(arr) { try { localStorage.setItem(LS_KEY, JSON.stringify(arr.slice(0, 30))); } catch (e) {} }
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, (m) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m]));
+    }
+    function stars(n) { const r = Math.max(1, Math.min(5, Number(n) || 5)); return "★".repeat(r) + "☆".repeat(5 - r); }
+    function validEmail(v) {
+      const email = String(v || "").trim().toLowerCase();
+      if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(email)) return false;
+      if (email.includes("..")) return false;
+      const parts = email.split("@");
+      const local = parts[0], domain = parts[1];
+      if (!local || !domain || local.length > 64 || domain.length > 190) return false;
+      const badDomains = ["test.com","example.com","mailinator.com","tempmail.com","guerrillamail.com","10minutemail.com","yopmail.com","fake.com","dummy.com","email.com","sample.com","abc.com"];
+      if (badDomains.includes(domain)) return false;
+      const labels = domain.split(".");
+      if (labels.some((p) => !p || p.length > 63 || /^-|-$/u.test(p))) return false;
+      const tld = labels[labels.length - 1];
+      if (tld.length < 2) return false;
+      return true;
+    }
+
+    async function domainHasMail(domain) {
+      // Best-effort DNS check (browser): confirms domain exists / has MX. null = unknown (network/CORS), don't block.
+      try {
+        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 2600) : null;
+        const res = await fetch("https://dns.google/resolve?name=" + encodeURIComponent(domain) + "&type=MX", {
+          signal: ctrl ? ctrl.signal : undefined,
+          headers: { "accept": "application/dns-json" }
+        });
+        if (timer) clearTimeout(timer);
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (data && data.Status === 3) return false; // NXDOMAIN
+        if (data && Array.isArray(data.Answer) && data.Answer.some((a) => a.type === 15 && a.data)) return true;
+        // No MX record: try A/AAAA as fallback (some domains receive mail via A)
+        const ctrl2 = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer2 = ctrl2 ? setTimeout(() => ctrl2.abort(), 2600) : null;
+        const res2 = await fetch("https://dns.google/resolve?name=" + encodeURIComponent(domain) + "&type=A", {
+          signal: ctrl2 ? ctrl2.signal : undefined,
+          headers: { "accept": "application/dns-json" }
+        });
+        if (timer2) clearTimeout(timer2);
+        if (!res2.ok) return null;
+        const d2 = await res2.json();
+        if (d2 && d2.Status === 3) return false;
+        if (d2 && Array.isArray(d2.Answer) && d2.Answer.length) return true;
+        return null;
+      } catch (e) { return null; }
+    }
+    function paintStars() {
+      $$(".star-btn", form).forEach((b) => {
+        const on = Number(b.dataset.star) <= selectedRating;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+    function render() {
+      const local = loadLocal().filter((r) => r && r.approved);
+      const items = local.concat(REVIEWS).slice(0, 12);
+      list.innerHTML = "";
+      if (!items.length) { list.innerHTML = '<p class="review-empty">अभी अनुभव जोड़े जा रहे हैं।</p>'; return; }
+      items.forEach((r) => {
+        const card = document.createElement("article");
+        card.className = "review-card";
+        card.innerHTML = '<div class="review-stars" aria-label="' + Number(r.rating || 5) + ' में से 5 स्टार">' + stars(r.rating) + '</div>'
+          + '<p class="review-text">' + escapeHtml(r.text) + '</p>'
+          + '<div class="review-meta"><b>' + escapeHtml(r.name) + '</b><span>· ' + escapeHtml(r.place || "भारत") + '</span>'
+          + (r.verified ? '<span class="review-badge">✓ Verified</span>' : '') + '</div>';
+        list.append(card);
+      });
+    }
+
+    $$(".star-btn", form).forEach((b) => {
+      b.addEventListener("click", () => { selectedRating = Number(b.dataset.star || 0); paintStars(); b.closest(".field").classList.remove("invalid"); });
+    });
+    ["#rName", "#rEmail", "#rMsg"].forEach((sel) => {
+      $(sel).addEventListener("input", () => $(sel).closest(".field").classList.remove("invalid"));
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = $("#rName").value.trim();
+      const email = $("#rEmail").value.trim().toLowerCase();
+      const text = $("#rMsg").value.trim();
+      let ok = true;
+      const bad = (id) => { $(id).closest(".field").classList.add("invalid"); ok = false; };
+      $$(".field.invalid", form).forEach((f) => f.classList.remove("invalid"));
+      if (name.length < 2) bad("#f-rname");
+      if (!validEmail(email)) bad("#f-remail");
+      if (!selectedRating) bad("#f-rrating");
+      if (text.length < 10 || text.length > 500) bad("#f-rmsg");
+      if (!ok) { showToast("कृपया सही नाम, genuine email, rating और अनुभव भरें।"); return; }
+
+      const submitBtn = form.querySelector('button[type="submit"]');
+      const oldBtnText = submitBtn ? submitBtn.textContent : "";
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Email verify हो रहा है…"; }
+
+      const domain = email.split("@")[1] || "";
+      const domainOk = await domainHasMail(domain);
+      if (domainOk === false) {
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = oldBtnText; }
+        bad("#f-remail");
+        showToast("यह email domain सही नहीं लग रहा। कृपया genuine email ID डालें।");
+        return;
+      }
+
+      const rec = {
+        ref: "REV-" + makeRef().slice(5),
+        name: name, email: email, rating: selectedRating, text: text,
+        place: "", date: new Date().toISOString().slice(0, 10),
+        approved: false, verified: false,
+        emailDomainCheck: domainOk === true ? "mx-ok" : "unknown"
+      };
+      const local = loadLocal();
+      local.unshift(rec);
+      saveLocal(local);
+
+      if (SHEETS && SHEETS.logReview) SHEETS.logReview(rec);
+      const track = SHEETS.portalInfo ? SHEETS.portalInfo() : { portal: "Direct", src: "", utmSource: "", referrer: "" };
+      if (SHEETS.logTraffic) SHEETS.logTraffic("review", { ref: rec.ref, portal: track.portal || PLATFORM, src: track.src, utmSource: track.utmSource, referrer: track.referrer });
+
+      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = oldBtnText; }
+      form.hidden = true;
+      $("#reviewDone").hidden = false;
+      showToast("✓ अनुभव दर्ज हो गया — verify के बाद दिखाया जाएगा।");
+    });
+
+    $("#reviewAgain").addEventListener("click", () => {
+      form.reset(); selectedRating = 0; paintStars();
+      $$(".field.invalid", form).forEach((f) => f.classList.remove("invalid"));
+      form.hidden = false; $("#reviewDone").hidden = true;
+    });
+    render();
+  }
+  /* ========================================================================
      SHIVIR REGISTRATION (auto-save to Google Sheets)
      ======================================================================== */
   function initShivir() {
@@ -899,13 +1049,14 @@
   initMulank();
   initJapa();
   initBooking();
+  initReviews();
   initShivir();
   initNavigation();
   handleHash(true);
   observeReveals();
 
   // WhatsApp floating / sticky links with source greeting
-  const greeting = "ॐ काली, मुझे " + C.name + " में परामर्श book करवाना है।";
+  const greeting = "ॐ नमस्ते, मुझे " + C.name + " में परामर्श बुक करना है।";
   $("#stickyWa").href = waLink(greeting);
   $("#waFloat").href = waLink(greeting);
   const telLink = $('.sticky-bar a[href^="tel:"]');
@@ -917,6 +1068,3 @@
     showToast("Test mode · WhatsApp विवरण +" + testWa + " पर जाएगा");
   }
 })();
- (function(){var i=document.getElementById('inNumDob');if(!i)return;i.type='text';i.inputMode='numeric';i.placeholder='DD/MM/YYYY';i.setAttribute('aria-label','जन्मतिथि (दिन/महीना/साल)');document.addEventListener('click',function(e){if(e.target&&e.target.id==='btnNum'){var m=(i.value||'').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m){i.dataset.display=i.value;i.value=m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');setTimeout(function(){if(i.dataset.display)i.value=i.dataset.display;},0);}}},true);})();
- document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('#btnNum'):null;if(b){var i=document.getElementById('inNumDob');var p=(i.value||'').trim().split('/');if(p.length===3){var d=i.value;i.value=p[2]+'-'+p[1].padStart(2,'0')+'-'+p[0].padStart(2,'0');setTimeout(function(){i.value=d;},300);}}},true);
- document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('button')){var i=document.getElementById('inNumDob');if(!i)return;var p=(i.value||'').trim().split('/');if(p.length===3){var d=i.value;i.value=p[2]+'-'+p[1].padStart(2,'0')+'-'+p[0].padStart(2,'0');setTimeout(function(){i.value=d;},400);}}},true);

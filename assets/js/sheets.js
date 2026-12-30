@@ -146,17 +146,19 @@
       });
       return sent;
     },
-    logPayment(rec) {
+        logPayment(rec) {
       const sent = send("payment", rec);
       if (sent) send("action", {
         ref: rec.ref || "",
         actor: "Devotee",
         action: "Payment Declared",
-        note: inrSafe(rec.amount) + " · UTR " + (rec.utr || "—")
+        note: inrSafe(rec.amount) + " · UTR " + (rec.utr || "-")
       });
       return sent;
-    }
-  };
+    },
+    logReview(rec) {
+      return send("review", rec);
+    }  };
 
   function inrSafe(n) { return "₹" + Number(n || 0).toLocaleString("en-IN"); }
 

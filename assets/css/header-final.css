@@ -118,3 +118,8 @@ body::after{background:linear-gradient(180deg,rgba(10,4,5,.28),rgba(10,4,5,.42))
 #servicesGrid .svc-card,#servicesGrid>*{background:linear-gradient(160deg,#4a0d16,#6b0f1a 55%,#3d0a12)!important;border:1px solid #c9a227!important;border-radius:16px!important;box-shadow:none!important;text-align:center!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important}
 #servicesGrid .svc-card::before,#servicesGrid .svc-card::after{box-shadow:none!important;background:none!important;opacity:0!important}
 #servicesGrid .svc-card *{text-align:center!important;box-shadow:none!important}
+/* CHOOSE YOUR PATH options design 1 */
+.options-grid{box-sizing:border-box!important;width:100%!important;max-width:100%!important;margin-left:auto!important;margin-right:auto!important;padding-left:16px!important;padding-right:16px!important;justify-content:center!important;justify-items:stretch!important}
+.options-grid>*{box-sizing:border-box!important;background:linear-gradient(160deg,#4a0d16,#6b0f1a 55%,#3d0a12)!important;border:1px solid #c9a227!important;border-radius:16px!important;box-shadow:none!important;text-align:center!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;margin-left:0!important;margin-right:0!important}
+.options-grid>*::before,.options-grid>*::after{box-shadow:none!important;background:none!important;opacity:0!important}
+.options-grid>* *{text-align:center!important;box-shadow:none!important}

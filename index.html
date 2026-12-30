@@ -718,3 +718,19 @@ body:has(#rashiGrid button:nth-child(10)[aria-pressed="true"]) .big-sym{backgrou
 body:has(#rashiGrid button:nth-child(11)[aria-pressed="true"]) .big-sym{background-position:66.2% 69.9%!important}
 body:has(#rashiGrid button:nth-child(12)[aria-pressed="true"]) .big-sym{background-position:98.6% 69.9%!important}
 </style>
+<style id="rashi-icon-one-piece-fix">
+#rashifal .rashi-grid .rashi-btn{height:auto!important;min-height:96px!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;padding:10px 4px!important;box-sizing:border-box!important;transform:none!important}
+#rashifal .rashi-grid .rashi-btn::before{content:""!important;flex:0 0 48px!important;width:48px!important;height:48px!important;min-height:48px!important;max-height:48px!important;background-size:400% 300%!important;background-repeat:no-repeat!important;transform:none!important}
+#rashifal .rashi-grid .rashi-btn img,#rashifal .rashi-grid .rashi-btn canvas,#rashifal .rashi-grid .rashi-btn .sym{display:none!important}
+#rashifal .rashi-grid .rashi-btn b{flex:0 0 auto!important;display:block!important;line-height:1.2!important}
+#rashifal .rashi-grid .rashi-btn:active,#rashifal .rashi-grid .rashi-btn:focus,#rashifal .rashi-grid .rashi-btn[aria-pressed="true"]{transform:none!important}
+#rashifal .rashi-grid .rashi-btn:active::before,#rashifal .rashi-grid .rashi-btn:focus::before,#rashifal .rashi-grid .rashi-btn[aria-pressed="true"]::before{flex:0 0 48px!important;width:48px!important;height:48px!important;transform:none!important}
+</style>
+<style id="rashi-icon-one-piece-fix-grid">
+#rashiGrid button{height:auto!important;min-height:96px!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;padding:10px 4px!important;box-sizing:border-box!important;transform:none!important}
+#rashiGrid button::before{flex:0 0 48px!important;width:48px!important;height:48px!important;min-height:48px!important;max-height:48px!important;background-size:400% 300%!important;background-repeat:no-repeat!important;transform:none!important}
+#rashiGrid button img,#rashiGrid button canvas,#rashiGrid button .sym{display:none!important}
+#rashiGrid button b{flex:0 0 auto!important;display:block!important;line-height:1.2!important}
+#rashiGrid button:active,#rashiGrid button:focus,#rashiGrid button[aria-pressed="true"]{transform:none!important}
+#rashiGrid button:active::before,#rashiGrid button:focus::before,#rashiGrid button[aria-pressed="true"]::before{flex:0 0 48px!important;width:48px!important;height:48px!important;transform:none!important}
+</style>

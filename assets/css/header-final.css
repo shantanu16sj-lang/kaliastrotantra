@@ -114,3 +114,7 @@ body::after{background:linear-gradient(180deg,rgba(10,4,5,.28),rgba(10,4,5,.42))
 .sticky-bar .sticky-wa-logo img{width:20px!important;height:20px!important;max-width:20px!important;max-height:20px!important;object-fit:contain!important;display:block!important;filter:brightness(0) invert(1)!important;margin:0!important;padding:0!important;visibility:visible!important;opacity:1!important}
 .site-footer{padding-bottom:104px!important}
 }
+/* Approved CHOOSE YOUR PATH box design 1 */
+#servicesGrid .svc-card,#servicesGrid>*{background:linear-gradient(160deg,#4a0d16,#6b0f1a 55%,#3d0a12)!important;border:1px solid #c9a227!important;border-radius:16px!important;box-shadow:none!important;text-align:center!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important}
+#servicesGrid .svc-card::before,#servicesGrid .svc-card::after{box-shadow:none!important;background:none!important;opacity:0!important}
+#servicesGrid .svc-card *{text-align:center!important;box-shadow:none!important}

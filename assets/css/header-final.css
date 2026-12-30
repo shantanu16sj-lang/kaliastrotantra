@@ -124,3 +124,4 @@ body::after{background:linear-gradient(180deg,rgba(10,4,5,.28),rgba(10,4,5,.42))
 .options-grid>*::before,.options-grid>*::after{box-shadow:none!important;background:none!important;opacity:0!important}
 .options-grid>* *{text-align:center!important;box-shadow:none!important}
 @media(max-width:900px){.sticky-bar{gap:10px!important}.sticky-bar>a{flex:0 0 calc(50% - 5px)!important;width:calc(50% - 5px)!important;max-width:calc(50% - 5px)!important}.sticky-bar .sticky-wa-logo{background:#128c4a!important;border-radius:50%!important}.sticky-bar .sticky-call-icon{background:#6b0f1a!important;border-radius:50%!important}}
+.footer-bottom.footer-bottom.footer-bottom{font-family:Georgia,serif!important}

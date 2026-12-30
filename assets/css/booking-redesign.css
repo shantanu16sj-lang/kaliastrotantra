@@ -75,3 +75,7 @@ body{padding-bottom:64px}
 #bookingPage input,#bookingPage textarea{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
 .sticky-bar.bottom-bar{left:0!important;right:0!important;bottom:0!important}
 #bookingPage #successBox[hidden],#bookingPage .success-box[hidden]{display:none!important}
+#bookingPage .bk-top{max-width:560px;margin:0 auto 6px;display:flex;align-items:center}
+#bookingPage .bp-back.gold-back-pill{display:inline-flex;align-items:center;min-height:44px;padding:.55rem 1.15rem;border-radius:999px;background:linear-gradient(180deg,#ffe9a8,#f5c542 55%,#c98a12);color:#2a1602;font-weight:800;text-decoration:none;box-shadow:0 0 14px rgba(255,190,40,.4)}
+#bookingPage #slotGrid button{min-height:44px}
+#bookingPage #dateRow>*,#bookingPage #dateGrid>*{min-height:44px}

@@ -29,6 +29,10 @@
     return n;
   };
   const inr = (n) => "₹" + Number(n).toLocaleString("en-IN");
+  function updateFormPrice() {
+    const fp = $("#formPrice");
+    if (fp) fp.textContent = inr(SERVICES[selectedService].price);
+  }
 
   const VIEW_HOME_HASH = "#top";
   const HASH_TO_VIEW = {
@@ -611,7 +615,7 @@
     });
     sel.addEventListener("change", () => {
       selectedService = Number(sel.value) || 0;
-      $("#formPrice").textContent = inr(SERVICES[selectedService].price);
+      updateFormPrice();
       renderServices();
       renderUpi("#upiFormBox", "#upiFormBtn", "#upiFormQr", "#upiFormAmount", SERVICES[selectedService], null);
       $("#f-service").classList.remove("invalid");
@@ -638,17 +642,18 @@
     if (serviceIdx != null && serviceIdx >= 0) {
       selectedService = serviceIdx;
       $("#inService").value = String(serviceIdx);
-      $("#formPrice").textContent = inr(SERVICES[selectedService].price);
+      updateFormPrice();
       renderServices();
     } else {
       $("#inService").value = String(selectedService);
-      $("#formPrice").textContent = inr(SERVICES[selectedService].price);
+      updateFormPrice();
     }
     summary.classList.remove("show");
     form.hidden = false;
     form.reset();
     $("#inService").value = String(selectedService);
-    $("#formPrice").textContent = inr(SERVICES[selectedService].price);
+    updateFormPrice();
+    $("#inService").dispatchEvent(new Event("change", { bubbles: true }));
     renderUpi("#upiFormBox", "#upiFormBtn", "#upiFormQr", "#upiFormAmount", SERVICES[selectedService], null);
     $$(".field.invalid").forEach((f) => f.classList.remove("invalid"));
     selectedDateIdx = 0;

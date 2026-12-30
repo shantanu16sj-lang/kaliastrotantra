@@ -145,7 +145,8 @@
     var sel = $("inService");
     if (sel) {
       var sw = wrapOf(sel);
-      if (sw) { sw.style.display = ""; s2.appendChild(sw); }
+      if (sw) sw.style.display = "none";
+      s2.appendChild(sel);
       sel.classList.add("bk-service-select");
       buildDropdown(sel, s2);
     }

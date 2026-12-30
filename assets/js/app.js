@@ -44,7 +44,8 @@
     japa: "japa",
     sadhna: "sadhna",
     shivir: "sadhna",
-    jhalak: "sadhna"
+    jhalak: "sadhna",
+    reviews: "home"
   };
   const VIEW_TITLES = {
     home: "",
@@ -64,9 +65,22 @@
   let bookingMessage = "";
   let lastBooking = null;
   let lastViewBeforeBooking = "home";
-  let routeLock = false;
   let activeTopic = null;
   let topicSavedY = 0;
+  let bookingSavedY = 0;
+  let homeLastScrollY = 0;
+  let navMode = "push";        // "push" (naya page) | "traverse" (Back/Forward)
+  let pushPending = null;
+  let lastPushEcho = null;
+  let pendingPushY = null;
+  let traverseScrollY = null;
+  let ignoreHashChange = false;
+  let curIdx = 0;
+  let baseIdx = 0;
+  let curEntryId = null;
+  const entryScroll = {};
+  const HIST_BASE_KEY = "kaspHistBaseIdx";
+  let lastMainView = { view: "home", hash: "#top", y: 0 };
 
   /* ---------- Platform tracking (URL tag → referrer → stored session source) ---------- */
   const params = new URLSearchParams(window.location.search);
@@ -155,11 +169,121 @@
   /* ========================================================================
      ROUTER
      ======================================================================== */
+  function makeUid() {
+    return "k" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  function applyHistoryState(extra) {
+    const st = Object.assign({}, window.history.state || {}, extra || {});
+    if (!st.kid) st.kid = makeUid();
+    try { window.history.replaceState(st, "", window.location.href); } catch (e) {}
+    curEntryId = st.kid;
+    return st;
+  }
+
+  function initHistoryTracking() {
+    if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
+    let savedBase = null;
+    try { savedBase = window.sessionStorage.getItem(HIST_BASE_KEY); } catch (e) {}
+    const st = window.history.state || {};
+    curIdx = typeof st.idx === "number" ? st.idx : 0;
+    if (savedBase !== null) baseIdx = Number(savedBase) || 0;
+    else {
+      baseIdx = curIdx;
+      try { window.sessionStorage.setItem(HIST_BASE_KEY, String(baseIdx)); } catch (e) {}
+    }
+    applyHistoryState({ idx: curIdx, kid: st.kid || makeUid() });
+
+    let ticking = false;
+    const onScrollSave = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        saveCurrentScroll();
+      });
+    };
+    window.addEventListener("scroll", onScrollSave, { passive: true });
+    const tp = $("#topicPage");
+    if (tp) tp.addEventListener("scroll", onScrollSave, { passive: true });
+
+    window.addEventListener("popstate", (e) => {
+      const hNow = window.location.hash;
+      const st2 = e.state || {};
+      if ((pushPending && hNow === pushPending.targetHash) ||
+          (lastPushEcho && Date.now() < lastPushEcho.until && hNow === lastPushEcho.hash)) {
+        return; // yeh humare apne location.hash change ka echo hai
+      }
+      if (!e.state || !e.state.kid) {
+        return; // plain anchor ya unmanaged hash change — hashchange handler push ki tarah sambhalega
+      }
+      curIdx = typeof st2.idx === "number" ? st2.idx : curIdx;
+      curEntryId = st2.kid || makeUid();
+      traverseScrollY = typeof st2.scrollY === "number" ? st2.scrollY : (entryScroll[curEntryId] != null ? entryScroll[curEntryId] : 0);
+      navMode = "traverse";
+      ignoreHashChange = true;
+      handleHash(false);
+      setTimeout(() => { ignoreHashChange = false; }, 120);
+    });
+  }
+
+  function canGoBackInternal() {
+    return curIdx > baseIdx;
+  }
+
+  function saveCurrentScroll() {
+    if (!$("#bookingPage").hidden || document.body.classList.contains("bk-lock")) return;
+    let y = window.scrollY || window.pageYOffset || 0;
+    if (activeTopic) {
+      const tp = $("#topicPage");
+      y = tp ? tp.scrollTop : 0;
+    } else if (currentView === "home") {
+      homeLastScrollY = y;
+    }
+    if (curEntryId) entryScroll[curEntryId] = y;
+    const st = window.history.state;
+    if (st && st.kid === curEntryId && typeof y === "number") {
+      try { window.history.replaceState(Object.assign({}, st, { scrollY: y }), "", window.location.href); } catch (e) {}
+    }
+  }
+
   function setHash(hash) {
-    if (window.location.hash === hash) return;
-    routeLock = true;
+    if (!hash) hash = VIEW_HOME_HASH;
+    saveCurrentScroll();
+    if (window.location.hash === hash) {
+      // Same hash — user ne link dobara dabaya: top ya section par le jao
+      handleHash(false);
+      return;
+    }
+    // Pichla hash / view / scroll save karo (topic Back fallback ke liye)
+    const prevHash = window.location.hash || VIEW_HOME_HASH;
+    const prevKey = prevHash.replace(/^#/, "");
+    if (!TOPIC_BY_KEY[prevKey] && prevHash !== "#booking") {
+      lastMainView = { view: currentView, hash: prevHash, y: window.scrollY || 0 };
+    }
+    const p = { targetHash: hash, id: makeUid(), idx: curIdx + 1 };
+    pushPending = p;
+    navMode = "push";
     window.location.hash = hash;
-    setTimeout(() => { routeLock = false; }, 0);
+    setTimeout(() => completePush(p), 0);
+  }
+
+  function completePush(p) {
+    if (!p || p.handled) return;
+    p.handled = true;
+    if (pushPending === p) pushPending = null;
+    lastPushEcho = { hash: p.targetHash, until: Date.now() + 300 };
+    curIdx = p.idx;
+    applyHistoryState({ kid: p.id, idx: curIdx, scrollY: 0 });
+    handleHash(false);
+  }
+
+  function applyWindowScroll(y) {
+    const top = Math.max(0, Number(y) || 0);
+    const run = () => { if ($("#bookingPage").hidden && !activeTopic) window.scrollTo({ top, behavior: "auto" }); };
+    run();
+    requestAnimationFrame(run);
+    setTimeout(run, 120);
   }
 
   function hideTopic() {
@@ -194,12 +318,12 @@
       '</div>';
     const back = page.querySelector("[data-topic-back]");
     if (back) back.addEventListener("click", () => {
-      const y = topicSavedY;
+      if (canGoBackInternal()) { window.history.back(); return; }
+      const y = topicSavedY, v = lastMainView.view || "home";
       closeTopic();
-      showView("home", { instant: true });
-      window.scrollTo(0, y);
-      requestAnimationFrame(() => window.scrollTo(0, y));
-      setHash(VIEW_HOME_HASH);
+      showView(v, { instant: true, y });
+      applyHistoryState({ kid: makeUid(), idx: curIdx, scrollY: y });
+      window.history.replaceState(Object.assign({}, window.history.state, { scrollY: y }), "", lastMainView.hash || VIEW_HOME_HASH);
     });
     const book = page.querySelector("[data-topic-book]");
     if (book) book.addEventListener("click", () => {
@@ -208,18 +332,19 @@
     });
   }
 
-  function showTopic(key, initial) {
+  function showTopic(key, opts) {
+    opts = typeof opts === "boolean" ? { fromHistory: opts } : (opts || {});
     const t = TOPIC_BY_KEY[key];
     if (!t) return false;
-    if (!initial) topicSavedY = window.scrollY || window.pageYOffset || 0;
+    if (!opts.fromHistory) {
+      topicSavedY = lastMainView.y != null ? lastMainView.y : (window.scrollY || window.pageYOffset || 0);
+    }
     activeTopic = key;
-    $$("[data-view]").forEach((node) => { node.hidden = true; });
-    $$("[data-view-bar]").forEach((bar) => { bar.hidden = true; });
     renderTopic(t);
     const page = $("#topicPage");
     if (page) {
       page.hidden = false;
-      page.scrollTop = 0;
+      page.scrollTop = typeof opts.pageScroll === "number" ? opts.pageScroll : 0;
     }
     document.body.classList.add("topic-open");
     return true;
@@ -241,34 +366,58 @@
     $$("[data-view-title]").forEach((t) => t.textContent = VIEW_TITLES[currentView] || "");
 
     observeReveals();
-    if (opts.scrollTo) {
+    if (typeof opts.y === "number") {
+      applyWindowScroll(opts.y);
+    } else if (opts.scrollTo) {
       requestAnimationFrame(() => {
         const target = document.getElementById(opts.scrollTo);
-        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (target) target.scrollIntoView({ behavior: opts.instant ? "auto" : "smooth", block: "start" });
       });
-    } else {
+    } else if (!opts.noScroll) {
       window.scrollTo({ top: 0, behavior: opts.instant ? "auto" : "smooth" });
     }
   }
 
   function handleHash(initial) {
-    if (routeLock) return;
+    const mode = initial ? "init" : navMode;
+    navMode = "push";
     const hash = window.location.hash || VIEW_HOME_HASH;
+    const key = hash.replace(/^#/, "");
+
     if (hash === "#booking") {
-      openBooking(null, true);
+      if ($("#bookingPage").hidden) openBooking(null, true);
       return;
     }
+
+    const isTopicHash = !!TOPIC_BY_KEY[key];
+    if (key && !isTopicHash && !(key in HASH_TO_VIEW)) {
+      // Unknown anchor (#main jaise) — browser ka native scroll chalne do
+      hideTopic();
+      return;
+    }
+    const targetView = isTopicHash ? currentView : (HASH_TO_VIEW[key] || "home");
+    const isAnchor = ["parichay", "shivir", "jhalak", "reviews"].includes(key);
+    let targetY = null;
+    if (mode === "traverse") {
+      targetY = traverseScrollY != null ? traverseScrollY : (entryScroll[curEntryId] != null ? entryScroll[curEntryId] : 0);
+      traverseScrollY = null;
+    } else if (mode === "init") {
+      targetY = isAnchor ? null : 0;
+    } else if (pendingPushY != null) {
+      targetY = pendingPushY;
+      pendingPushY = null;
+    }
+
     if ($("#bookingPage").hidden === false) closeBooking(true);
 
-    const key = hash.replace(/^#/, "");
-    if (TOPIC_BY_KEY[key]) {
-      showTopic(key, !!initial);
+    if (isTopicHash) {
+      const pageY = (mode === "traverse" && targetY != null) ? targetY : 0;
+      showTopic(key, { fromHistory: mode === "traverse" || mode === "init", pageScroll: pageY });
       return;
     }
-    hideTopic();
-    const view = HASH_TO_VIEW[key] || "home";
-    const scrollTo = ["parichay", "shivir", "jhalak", "reviews"].includes(key) ? key : null;
-    showView(view, { scrollTo, instant: !!initial });
+
+    const scrollTo = (targetY == null && isAnchor) ? key : null;
+    showView(targetView, { scrollTo, instant: true, y: targetY });
   }
 
   /* ========================================================================
@@ -639,6 +788,10 @@
 
   function openBooking(serviceIdx, fromHash) {
     lastViewBeforeBooking = currentView;
+    bookingSavedY = activeTopic ? topicSavedY : (window.scrollY || window.pageYOffset || 0);
+    if (!activeTopic && (window.location.hash || VIEW_HOME_HASH) !== "#booking" && !TOPIC_BY_KEY[(window.location.hash || "").slice(1)]) {
+      lastMainView = { view: currentView, hash: window.location.hash || VIEW_HOME_HASH, y: bookingSavedY };
+    }
     if (serviceIdx != null && serviceIdx >= 0) {
       selectedService = serviceIdx;
       $("#inService").value = String(serviceIdx);
@@ -670,10 +823,20 @@
   function closeBooking(fromHash) {
     bookingPage.hidden = true;
     document.body.classList.remove("booking-open");
-    if (!fromHash) {
-      const map = { home: "#top", paramaarsh: "#seva", rashifal: "#rashifal", mulank: "#mulank", japa: "#japa", sadhna: "#sadhna" };
-      setHash(map[lastViewBeforeBooking] || VIEW_HOME_HASH);
+    if (fromHash) return; // hash routing (handleHash) aage view aur scroll restore karega
+    if (window.location.hash === "#booking" && canGoBackInternal()) {
+      window.history.back(); // pichla history entry hi hai — duplicate #hash entries bhi nahi banengi
+      return;
     }
+
+    const ret = lastMainView || { view: lastViewBeforeBooking || "home", hash: VIEW_HOME_HASH, y: bookingSavedY };
+    const targetHash = ret.hash && ret.hash !== "#booking" ? ret.hash : VIEW_HOME_HASH;
+    const targetView = ret.view || lastViewBeforeBooking || "home";
+    const y = typeof ret.y === "number" ? ret.y : bookingSavedY;
+    showView(targetView, { instant: true, y });
+    applyHistoryState({ kid: makeUid(), idx: curIdx, scrollY: y });
+    window.history.replaceState(Object.assign({}, window.history.state, { scrollY: y }), "", targetHash);
+    applyWindowScroll(y);
   }
 
   function buildMessage(data) {
@@ -1072,23 +1235,20 @@
      GLOBAL NAVIGATION BINDINGS
      ======================================================================== */
   function initNavigation() {
+    initHistoryTracking();
+
     $$("[data-open-view]").forEach((b) => b.addEventListener("click", (e) => {
       e.preventDefault();
       const view = b.getAttribute("data-open-view");
       const map = { home: "#top", paramaarsh: "#seva", rashifal: "#rashifal", mulank: "#mulank", japa: "#japa", sadhna: "#sadhna" };
       const scrollTo = b.getAttribute("data-scroll-to") || null;
-      showView(view, { scrollTo: scrollTo });
       const hash = scrollTo ? "#" + scrollTo : (map[view] || VIEW_HOME_HASH);
-      if (scrollTo && view === "sadhna") {
-        // sadhna view + scroll to #shivir or #jhalak
-      }
       setHash(hash);
     }));
 
     $$("[data-nav-anchor]").forEach((a) => a.addEventListener("click", (e) => {
       e.preventDefault();
       const id = a.getAttribute("data-nav-anchor");
-      showView("home", { scrollTo: id });
       setHash("#" + id);
     }));
 
@@ -1096,23 +1256,28 @@
       e.preventDefault();
       const key = b.getAttribute("data-topic");
       if (!TOPIC_BY_KEY[key]) return;
-      showTopic(key, false);
       setHash("#" + key);
     }));
 
     $$("[data-nav-home]").forEach((a) => a.addEventListener("click", (e) => {
       e.preventDefault();
-      closeBooking(false);
-      showView("home", {});
+      if (!$("#bookingPage").hidden) closeBooking(true);
+      pendingPushY = 0;
       setHash(VIEW_HOME_HASH);
     }));
 
     $$("[data-back-home]").forEach((b) => b.addEventListener("click", () => {
-      showView("home", {});
+      pendingPushY = homeLastScrollY;
       setHash(VIEW_HOME_HASH);
     }));
 
-    window.addEventListener("hashchange", () => handleHash(false));
+    window.addEventListener("hashchange", () => {
+      if (ignoreHashChange) return;
+      if (pushPending) { completePush(pushPending); return; }
+      if (lastPushEcho && Date.now() < lastPushEcho.until && window.location.hash === lastPushEcho.hash) return;
+      const p = { targetHash: window.location.hash, id: makeUid(), idx: curIdx + 1, handled: false };
+      completePush(p);
+    });
   }
 
   /* ========================================================================

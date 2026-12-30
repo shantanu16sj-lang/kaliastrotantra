@@ -13,6 +13,9 @@
   const DHARA = window.KASP.DHARA;
   const RASHIS = window.KASP.RASHIS;
   const HORO = window.KASP.HORO;
+  const TOPICS = window.KASP.TOPICS || [];
+  const TOPIC_BY_KEY = {};
+  TOPICS.forEach((t) => { TOPIC_BY_KEY[t.key] = t; });
   const NUM_MEANING = window.KASP.NUM_MEANING;
   const PLACES = window.KASP.PLACES;
   const SHEETS = window.KASP.Sheets || { configured: () => false, logTraffic: () => false, logBooking: () => false, logAction: () => false, logShivir: () => false, logPayment: () => false };
@@ -58,6 +61,8 @@
   let lastBooking = null;
   let lastViewBeforeBooking = "home";
   let routeLock = false;
+  let activeTopic = null;
+  let topicSavedY = 0;
 
   /* ---------- Platform tracking (URL tag → referrer → stored session source) ---------- */
   const params = new URLSearchParams(window.location.search);
@@ -153,8 +158,76 @@
     setTimeout(() => { routeLock = false; }, 0);
   }
 
+  function hideTopic() {
+    activeTopic = null;
+    const tp = $("#topicPage");
+    if (tp) tp.hidden = true;
+    document.body.classList.remove("topic-open");
+  }
+
+  function renderTopic(t) {
+    const page = $("#topicPage");
+    if (!page) return;
+    const body = t.body.map((p) => "<p>" + p + "</p>").join("");
+    const chips = t.features.map((f) =>
+      '<div class="topic-chip"><span aria-hidden="true">' + f[0] + '</span><b>' + f[1] + '</b></div>'
+    ).join("");
+    page.innerHTML =
+      '<img class="topic-bg" src="' + t.image + '" alt="" aria-hidden="true" decoding="async">' +
+      '<div class="topic-inner">' +
+        '<div class="topic-top"><button class="topic-back" type="button" data-topic-back>← वापस</button>' +
+        '<img class="topic-logo" src="assets/images/logo-kaali-astro-final.webp" alt="Kaali Astro Spiritual Sadhna Peeth"></div>' +
+        '<div class="topic-head">' +
+          '<p class="topic-eyebrow">✦ ' + t.icon + ' ✦</p>' +
+          '<h1 class="topic-title">' + t.title + '</h1>' +
+          '<p class="topic-tagline">' + t.tagline + '</p>' +
+          '<div class="topic-divider" aria-hidden="true"></div>' +
+        '</div>' +
+        '<div class="topic-card">' + body + '</div>' +
+        '<button class="btn btn-gold topic-book" type="button" data-topic-book>' + t.icon + ' Book Now</button>' +
+        '<p class="topic-note">100% गोपनीय · व्यक्तिगत परामर्श</p>' +
+        '<div class="topic-features">' + chips + '</div>' +
+      '</div>';
+    const back = page.querySelector("[data-topic-back]");
+    if (back) back.addEventListener("click", () => {
+      const y = topicSavedY;
+      closeTopic();
+      showView("home", { instant: true });
+      window.scrollTo(0, y);
+      requestAnimationFrame(() => window.scrollTo(0, y));
+      setHash(VIEW_HOME_HASH);
+    });
+    const book = page.querySelector("[data-topic-book]");
+    if (book) book.addEventListener("click", () => {
+      closeTopic();
+      openBooking(t.serviceIdx != null ? t.serviceIdx : 0);
+    });
+  }
+
+  function showTopic(key, initial) {
+    const t = TOPIC_BY_KEY[key];
+    if (!t) return false;
+    if (!initial) topicSavedY = window.scrollY || window.pageYOffset || 0;
+    activeTopic = key;
+    $$("[data-view]").forEach((node) => { node.hidden = true; });
+    $$("[data-view-bar]").forEach((bar) => { bar.hidden = true; });
+    renderTopic(t);
+    const page = $("#topicPage");
+    if (page) {
+      page.hidden = false;
+      page.scrollTop = 0;
+    }
+    document.body.classList.add("topic-open");
+    return true;
+  }
+
+  function closeTopic() {
+    hideTopic();
+  }
+
   function showView(view, opts) {
     opts = opts || {};
+    hideTopic();
     currentView = VIEW_TITLES[view] ? view : "home";
     $$("[data-view]").forEach((node) => {
       node.hidden = node.getAttribute("data-view") !== currentView;
@@ -184,6 +257,11 @@
     if ($("#bookingPage").hidden === false) closeBooking(true);
 
     const key = hash.replace(/^#/, "");
+    if (TOPIC_BY_KEY[key]) {
+      showTopic(key, !!initial);
+      return;
+    }
+    hideTopic();
     const view = HASH_TO_VIEW[key] || "home";
     const scrollTo = ["parichay", "shivir", "jhalak", "reviews"].includes(key) ? key : null;
     showView(view, { scrollTo, instant: !!initial });
@@ -1007,6 +1085,14 @@
       const id = a.getAttribute("data-nav-anchor");
       showView("home", { scrollTo: id });
       setHash("#" + id);
+    }));
+
+    $$("[data-topic]").forEach((b) => b.addEventListener("click", (e) => {
+      e.preventDefault();
+      const key = b.getAttribute("data-topic");
+      if (!TOPIC_BY_KEY[key]) return;
+      showTopic(key, false);
+      setHash("#" + key);
     }));
 
     $$("[data-nav-home]").forEach((a) => a.addEventListener("click", (e) => {

@@ -16,7 +16,8 @@ body.bk-lock{position:fixed!important;left:0;right:0;width:100%}
 #bookingPage input,#bookingPage textarea,#bookingPage select{width:100%;box-sizing:border-box;background:#fff8ea;color:#2b020d;border:1.5px solid #c9972f;border-radius:10px;padding:12px;font-size:16px;line-height:1.4;outline:none}
 #bookingPage input:focus,#bookingPage textarea:focus{border-color:#f5c451;box-shadow:0 0 0 3px rgba(245,196,81,.35)}
 #bookingPage textarea{min-height:96px;resize:vertical}
-#bookingPage .err{color:#ffb3b3;font-size:13px;margin-top:6px;display:block}
+#bookingPage .err{color:#ffb3b3;font-size:13px;margin-top:6px;display:none}
+#bookingPage .field.invalid .err{display:block}
 #bookingPage .bk-service-select{position:absolute!important;opacity:0;pointer-events:none;height:1px!important;padding:0!important}
 .bk-dd{position:relative}
 .bk-dd-btn{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:#fff8ea;color:#2b020d;border:1.5px solid #c9972f;border-radius:13px;padding:12px;cursor:pointer;font:inherit}

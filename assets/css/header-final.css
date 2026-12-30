@@ -153,7 +153,8 @@ html, body { border: 0 !important; outline: 0 !important; }
 }
 .topic-chip span { font-size: 1.25rem; }
 .topic-chip b { color: #ffe9b0; font-size: .92rem; }
-body.topic-open .sticky-bar, body.topic-open .wa-float, body.topic-open .toast { display: none !important; }
+body.topic-open .sticky-bar, body.topic-open .wa-float, body.topic-open .toast,
+body.booking-open .sticky-bar, body.booking-open .wa-float { display: none !important; }
 
 /* ---------- Footer social pills & golden bottom lines ---------- */
 .site-footer .footer-brand b, .footer-bottom {

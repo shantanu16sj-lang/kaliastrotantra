@@ -14,6 +14,8 @@
 
 const TOKEN = 'kasp-peeth-2026'; // assets/js/data.js → CONFIG.SHEETS.token से मेल खाना चाहिए
 const TZ = 'Asia/Kolkata';
+/* नई booking / payment / शिविर entry आने पर email alert यहाँ जाएगा। बदलना हो तो यही email बदलें। */
+const NOTIFY_EMAIL = 'shantanu16sj@gmail.com';
 
 const HEADERS = {
   'Appointments': [
@@ -56,6 +58,32 @@ function authorized_(e) {
   const p = e && e.parameter ? e.parameter : {};
   const body = parseBody_(e);
   return (p.t || (body && body.token)) === TOKEN;
+}
+
+function sheetUrl_() {
+  try { return SpreadsheetApp.getActiveSpreadsheet().getUrl(); } catch (e) { return ''; }
+}
+
+/* Email alert कभी भी Sheet save को रोक नहीं सकता — best-effort */
+function notifyEmail_(subject, body) {
+  if (!NOTIFY_EMAIL || NOTIFY_EMAIL.indexOf('@') < 0) return false;
+  try {
+    MailApp.sendEmail({ to: NOTIFY_EMAIL, subject: subject, body: body, name: 'Kaali Astro Spiritual Sadhna Peeth' });
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
+/* Apps Script editor में एक बार Run करें — email permission मिलेगी और test email जाएगा */
+function sendTestEmail() {
+  const ok = notifyEmail_(
+    '✅ Email Alert Test — Kaali Astro Spiritual Sadhna Peeth',
+    'बधाई! Email alert चालू हो गया है।\n\nअब जब भी कोई नई booking या UPI जानकारी आपकी website से Google Sheet में save होगी, ' +
+    'इसी email पर तुरंत message आ जाएगा।\n\nEmail: ' + NOTIFY_EMAIL
+  );
+  if (!ok) throw new Error('Email नहीं गई — MailApp permission authorize करें और NOTIFY_EMAIL जाँचें।');
+  return 'Test email sent to ' + NOTIFY_EMAIL;
 }
 
 function setTz_() {
@@ -104,6 +132,23 @@ function doPost(e) {
           ]);
           append_('Actions', [t, ref, 'Website', 'Booking Submitted',
             '', '', '', '', (d.service || '') + ' · ' + (d.date || '') + ' ' + (d.slot || ''), sid]);
+          notifyEmail_(
+            '🪔 नई Booking — ' + name + ' (' + ref + ')',
+            'ॐ काली! Website से नई परामर्श booking आई है।\n\n' +
+            'Ref Code: ' + ref + '\n' +
+            'नाम: ' + name + '\n' +
+            'WhatsApp नंबर: ' + phone + '\n' +
+            'WhatsApp खोलें: ' + wa + '\n' +
+            'सेवा: ' + (d.service || '') + '\n' +
+            'दक्षिणा: ₹' + (Number(d.amount) || 0) + '\n' +
+            'तिथि: ' + (d.date || '') + ' | समय: ' + (d.slot || '') + '\n' +
+            'जन्म तिथि: ' + (d.dob || '') + ' | जन्म समय: ' + (d.tob || '') + ' | स्थान: ' + (d.place || '') + '\n' +
+            'समस्या: ' + (d.problem || '—') + '\n\n' +
+            'Portal / स्रोत: ' + portal + ' ' + (d.utmSource || '') + '\n' +
+            'दर्ज हुआ समय (IST): ' + t + '\n\n' +
+            'पुष्टि के लिए WhatsApp पर बात करें और Sheet में Status को "Confirmed" करें:\n' + sheetUrl_() +
+            '\n\n(यह email automatic alert है — website का booking WhatsApp भेजने पर भी भेजेगी, तो दोनों में मिलान कर लें।)'
+          );
           break;
 
         case 'action':
@@ -131,6 +176,12 @@ function doPost(e) {
           ]);
           append_('Actions', [t, ref, 'Website', 'Shivir Registered',
             '', d.arrivalDate + ' ' + (d.arrivalTime || ''), '', '', d.shivir || '', sid]);
+          notifyEmail_(
+            '🕉️ शिविर पंजीकरण — ' + name + ' (' + ref + ')',
+            'नया शिविर पंजीकरण आया है:\n\nनाम: ' + name + '\nWhatsApp: ' + phone + '\nशहर: ' + (d.city || '') +
+            '\nशिविर: ' + (d.shivir || 'साधना शिविर') + '\nआगमन: ' + (d.arrivalDate || '') + ' ' + (d.arrivalTime || '') +
+            '\nरकम: ₹' + (Number(d.amount) || 0) + '\nRef: ' + ref + '\nसमय: ' + t + '\n\nSheet: ' + sheetUrl_()
+          );
           break;
 
         case 'payment':
@@ -145,6 +196,13 @@ function doPost(e) {
             const s = findRowByRef_('Shivir Registrations', ref);
             if (s) sheet_('Shivir Registrations').getRange(s, 11).setValue(d.utr);
           }
+          notifyEmail_(
+            '💳 UPI दक्षिणा जानकारी दर्ज हुई — ₹' + (Number(d.amount) || 0) + ' (' + (ref || '—') + ')',
+            'एक साधक ने UPI भुगतान की जानकारी भेजी है (स्वयंसूचित — ज़रूर verify करें):\n\n' +
+            'नाम: ' + name + '\nWhatsApp: ' + phone + '\nRef: ' + (ref || '—') +
+            '\nरकम: ₹' + (Number(d.amount) || 0) + '\nUPI Ref / UTR: ' + (d.utr || 'नहीं भरा') +
+            '\nPortal: ' + portal + '\nसमय (IST): ' + t + '\n\nSheet में Verified चुनने से पहले खाते में रकम देख लें:\n' + sheetUrl_()
+          );
           break;
 
         case 'traffic':

@@ -27,7 +27,7 @@ window.KASP.CONFIG = {
   /* Google Sheets auto-save: Apps Script Web App URL (/exec) नीचे paste करें।
      खाली रखने पर website बिना किसी error के सामान्य चलती है (WhatsApp + UPI)। */
   SHEETS: {
-    url: "https://script.google.com/macros/s/AKfycbzWTHCLnMSy0aMwJMjzf29_nP8Nqso2DxsxomaUKctwy0bIPlmlFwT6ZpuZOvSvDnjr/exec",
+    url: "https://script.google.com/macros/s/AKfycbwgCvLY7vWktBj2sLYiFcWOyrqPH73AEAKxJFRA-8zbMhJJDduVdObj8i2NQCzYFQ-I/exec",
     token: "kasp-peeth-2026"
   },
   /* साधना शिविर पंजीकरण — घोषणा होने पर enabled: true करें */

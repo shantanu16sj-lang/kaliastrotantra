@@ -134,6 +134,11 @@ OG image के लिए `og:image` / `twitter:image` URL को **absolute HTT
 
 > Verify: browser me `https://script.google.com/macros/s/.../exec?t=kasp-peeth-2026` खोलें → `{"ok":true,"tabs":[...],"rows":{...}}` दिखेगा।
 
+### Email Alerts (har nayi booking / UPI entry par Gmail notification)
+- `google-apps-script/Code.gs` me sabse upar `NOTIFY_EMAIL` set hai — jis email par alert chahiye wahi rakhein.
+- Naya code Apps Script me paste + Save karein, function dropdown me **`sendTestEmail`** chun kar ek baar **Run** karein → Gmail **"Send email"** permission dein. Inbox me test email aayega (Spam/Promotions folder bhi check karein).
+- Phir **Deploy → Manage deployments → ✏️ Edit → Version: `New version` → Deploy** karein (jo URL website use kar rahi hai usi deployment par — `Anyone` access rehne den). Booking, UPI daksina (`payment`) aur शिविर entry ke email alerts chalu ho jayenge; email fail hone par bhi Sheet me row save hoti rahegi.
+
 ### 2) Sheet ke 6 tabs (auto columns)
 | Tab | क्या दर्ज होता है |
 |---|---|

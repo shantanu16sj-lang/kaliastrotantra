@@ -58,6 +58,13 @@ function authorized_(e) {
   return (p.t || (body && body.token)) === TOKEN;
 }
 
+function setTz_() {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (ss && ss.setSpreadsheetTimeZone) ss.setSpreadsheetTimeZone(TZ);
+  } catch (err) { /* timezone set fail ho to booking save kabhi block na ho */ }
+}
+
 function parseBody_(e) {
   try {
     if (e && e.postData && e.postData.contents) return JSON.parse(e.postData.contents);
@@ -74,7 +81,7 @@ function doPost(e) {
   const d = parseBody_(e);
   if (!d || (e.parameter.t || d.token) !== TOKEN) return respond_({ ok: false, error: 'unauthorized' });
   try {
-    SpreadsheetApp.setSpreadsheetTimeZone(TZ);
+    setTz_();
     const lock = LockService.getScriptLock();
     lock.waitLock(15000);
     try {
@@ -210,7 +217,7 @@ function findRowByRef_(name, ref) {
 /* एक बार Run करें: सभी tabs, headers, dropdowns, frozen rows और Dashboard बनाता है */
 function setup() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  SpreadsheetApp.setSpreadsheetTimeZone(TZ);
+  setTz_();
   Object.keys(HEADERS).forEach(function (name) {
     const sh = sheet_(name);
     const lastCol = HEADERS[name].length;

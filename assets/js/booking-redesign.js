@@ -138,7 +138,7 @@
     });
     setLabel("inName", "पूरा नाम *");
     setLabel("inPhone", "WhatsApp नंबर *");
-    setLabel("inDob", "जन्म तिथि *");
+    setLabel("inDob", "जन्म तिथि * (dd-mm-yyyy)");
     setLabel("inTob", "जन्म समय");
     setLabel("inPlace", "जन्म स्थान");
 
@@ -174,11 +174,7 @@
 
     var upi = $("upiFormBox") || page.querySelector(".upi-box");
     if (upi) s6.appendChild(upi);
-    var utr = $("inUtr");
-    if (utr) {
-      var uw = utr.closest(".field") || utr.parentElement;
-      s6.appendChild(uw);
-    }
+    /* UTR + Screenshot रहते हैं summary के #payDeclare box में — यहाँ move नहीं करना है */
 
     [s1, s2, s3, s4, s5, s6].forEach(function (s) { wrap.appendChild(s); });
 

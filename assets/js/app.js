@@ -327,7 +327,7 @@
       '<img class="topic-bg" src="' + t.image + '" alt="" aria-hidden="true" decoding="async">' +
       '<div class="topic-inner">' +
         '<div class="topic-top"><button class="topic-back" type="button" data-topic-back>← वापस</button>' +
-        '<img class="topic-logo" src="assets/images/logo-kaali-astro-final.webp" alt="Kaali Astro Spiritual Sadhna Peeth"></div>' +
+        '<img class="topic-logo" src="assets/images/site-emblem.png" alt="Kaali Astro Spiritual Sadhna Peeth"></div>' +
         '<div class="topic-head">' +
           '<p class="topic-eyebrow">✦ ' + t.icon + ' ✦</p>' +
           '<h1 class="topic-title">' + t.title + '</h1>' +
@@ -482,9 +482,13 @@
     }
     return Math.abs(h);
   }
+  function ddmmyyyy(d) {
+    const dd = String(d.getDate()).padStart(2, "0");
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    return dd + "-" + mm + "-" + d.getFullYear();
+  }
   function fmtDate(d) {
-    try { return new Intl.DateTimeFormat("hi-IN", { day: "numeric", month: "long", year: "numeric" }).format(d); }
-    catch (e) { return d.toLocaleDateString("hi-IN"); }
+    return ddmmyyyy(d);
   }
   function renderRashi() {
     const now = new Date();
@@ -672,7 +676,7 @@
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
   function prettyDate(d) {
-    return d.toLocaleDateString("hi-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+    return ddmmyyyy(d);
   }
   function bookedForDay(idx) {
     return BOOKED_PATTERNS[idx % BOOKED_PATTERNS.length];
@@ -687,7 +691,7 @@
       const b = el("button", "date-chip" + (i === selectedDateIdx ? " active" : ""));
       b.type = "button";
       b.setAttribute("aria-pressed", i === selectedDateIdx ? "true" : "false");
-      b.append(el("span", "", d.toLocaleDateString("hi-IN", { weekday: "short", day: "numeric", month: "short" })));
+      b.append(el("span", "", ddmmyyyy(d)));
       b.append(el("small", "", booked.length + " booked"));
       b.addEventListener("click", () => {
         selectedDateIdx = i;
@@ -993,9 +997,15 @@
       });
       if (SHEETS.logTraffic) SHEETS.logTraffic("booking", { ref, service: service.name, amount: service.price });
 
-      $("#payDeclare").hidden = true;
+      $("#payDeclare").hidden = false;
       $("#payDeclareNote").hidden = true;
       $("#inUtr").value = "";
+      $("#inPayShot").value = "";
+      $("#f-utr").classList.remove("invalid");
+      $("#f-payShot").classList.remove("invalid");
+      const prevBox0 = $("#payShotPreview");
+      prevBox0.hidden = true;
+      prevBox0.innerHTML = "";
       $("#summaryRef").textContent = "संदर्भ नंबर: " + ref;
       $("#summaryText").textContent = bookingMessage;
       $("#payAmount").textContent = inr(service.price);
@@ -1024,22 +1034,146 @@
       if (!box.hidden) $("#inUtr").focus();
     });
 
-    $("#payDeclare").addEventListener("submit", (e) => {
+    let shotPreviewUrl = "";
+    const clearShotPreview = () => {
+      if (shotPreviewUrl) { try { URL.revokeObjectURL(shotPreviewUrl); } catch (e) {} shotPreviewUrl = ""; }
+      const box = $("#payShotPreview");
+      box.hidden = true;
+      box.innerHTML = "";
+    };
+    $("#inUtr").addEventListener("input", () => $("#f-utr").classList.remove("invalid"));
+    $("#inPayShot").addEventListener("change", () => {
+      const file = $("#inPayShot").files && $("#inPayShot").files[0];
+      $("#f-payShot").classList.remove("invalid");
+      clearShotPreview();
+      if (!file) return;
+      const box = $("#payShotPreview");
+      box.hidden = false;
+      try {
+        shotPreviewUrl = URL.createObjectURL(file);
+        const img = el("img");
+        img.src = shotPreviewUrl;
+        img.alt = "Payment screenshot";
+        box.append(img, el("span", "", "✓ Screenshot चुन लिया गया (" + Math.max(1, Math.round(file.size / 1024)) + " KB)"));
+      } catch (e) {
+        box.textContent = "✓ Screenshot चुन लिया गया";
+      }
+    });
+
+    function shrinkImageFile(file) {
+      return new Promise((resolve) => {
+        if (!file || file.size < 600 * 1024 || !window.HTMLCanvasElement) { resolve(file); return; }
+        let url = "";
+        try { url = URL.createObjectURL(file); } catch (e) { resolve(file); return; }
+        const img = new Image();
+        const done = (f) => { try { URL.revokeObjectURL(url); } catch (e) {} resolve(f); };
+        img.onload = () => {
+          try {
+            const maxDim = 1280;
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
+            const cv = document.createElement("canvas");
+            cv.width = w; cv.height = h;
+            cv.getContext("2d").drawImage(img, 0, 0, w, h);
+            cv.toBlob((blob) => {
+              if (!blob) { done(file); return; }
+              try { done(new File([blob], "payment-" + (lastBooking ? lastBooking.ref : "utr") + ".jpg", { type: "image/jpeg" })); }
+              catch (e) { done(file); }
+            }, "image/jpeg", 0.82);
+          } catch (e) { done(file); }
+        };
+        img.onerror = () => done(file);
+        img.src = url;
+      });
+    }
+
+    function buildPaymentMessage(utr) {
+      return [
+        "🙏 जय माँ काली — दक्षिणा भुगतान की जानकारी",
+        "संदर्भ: " + lastBooking.ref,
+        "नाम: " + lastBooking.name,
+        "WhatsApp: +91 " + lastBooking.phone,
+        "सेवा: " + lastBooking.service,
+        "तिथि: " + lastBooking.date + " · समय: " + lastBooking.slot,
+        "दक्षिणा: " + inr(lastBooking.amount) + " (UPI: " + C.UPI.id + ")",
+        "UPI UTR / Ref: " + utr,
+        "",
+        "Payment screenshot साथ attached है — कृपया verify करके booking confirm करें। धन्यवाद।"
+      ].join("\n");
+    }
+
+    $("#payDeclare").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!lastBooking) return;
-      const utr = $("#inUtr").value.trim();
-      const sent = SHEETS.logPayment({
+      if (!lastBooking) { showToast("पहले booking विवरण तैयार करें।"); return; }
+      const note = $("#payDeclareNote");
+      const utr = $("#inUtr").value.trim().replace(/\s+/g, "");
+      const file = $("#inPayShot").files && $("#inPayShot").files[0];
+      const utrOk = /^[A-Za-z0-9]{6,40}$/.test(utr);
+      const fileOk = !!file && (/^image\//.test(file.type || "") || /\.(jpe?g|png|webp|heic|heif|gif)$/i.test(file.name || ""));
+      $("#f-utr").classList.toggle("invalid", !utrOk);
+      $("#f-payShot").classList.toggle("invalid", !fileOk);
+      if (!utrOk || !fileOk) {
+        note.textContent = "कृपया UTR नंबर और payment का screenshot दोनों ज़रूर भरें/चुनें।";
+        note.hidden = false;
+        (!utrOk ? $("#inUtr") : $("#inPayShot")).focus();
+        showToast("⚠ UTR और payment screenshot दोनों ज़रूरी हैं।");
+        return;
+      }
+      if (file.size > 15 * 1024 * 1024) {
+        $("#f-payShot").classList.add("invalid");
+        note.textContent = "Screenshot 15 MB से छोटा रखें — कृपया normal screenshot चुनें।";
+        note.hidden = false;
+        return;
+      }
+
+      const message = buildPaymentMessage(utr);
+      const canFilesNow = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+
+      SHEETS.logPayment({
         ref: lastBooking.ref, name: lastBooking.name, phone: lastBooking.phone,
         amount: lastBooking.amount, upiId: C.UPI.id, utr,
-        paymentType: "Consultancy Dakshina"
+        screenshot: "WhatsApp पर भेजा जा रहा है", paymentType: "Consultancy Dakshina"
       });
-      const note = $("#payDeclareNote");
-      note.textContent = sent
-        ? "✓ दक्षिणा की जानकारी दर्ज हो गई। पीठ UTR verify करके WhatsApp पर पुष्टि करेगा।"
-        : " Sheets सेट होने पर यह जानकारी अपने आप दर्ज होगी — अभी WhatsApp पर UTR भेज दें।";
-      note.hidden = false;
-      $("#payDeclare").hidden = true;
-      showToast("✓ दक्षिणा विवरण दर्ज कर लिया गया।");
+
+      if (!canFilesNow) {
+        // Fallback (desktop/unsupported browser): WhatsApp text + UTR, screenshot manual attach
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try { navigator.clipboard.writeText(message).catch(() => {}); } catch (e) {}
+        }
+        const w = window.open(waLink(message), "_blank", "noopener");
+        if (!w) window.location.href = waLink(message);
+        note.textContent = "✓ UTR और विवरण WhatsApp पर खुल गया है (विवरण copy भी हो गया है)। कृपया चुना हुआ screenshot attach करके Send दबाइए।";
+        note.hidden = false;
+        showToast("WhatsApp खुल गया — screenshot attach करके Send दबाएँ।");
+        return;
+      }
+
+      try {
+        const shareFile = await shrinkImageFile(file);
+        const files = (navigator.canShare && navigator.canShare({ files: [shareFile] })) ? [shareFile] : [file];
+        await navigator.share({
+          title: "दक्षिणा भुगतान — " + lastBooking.ref,
+          text: message,
+          files: files
+        });
+        note.textContent = "✓ Share sheet खुल गई थी — WhatsApp चुनिए और बस Send दबाइए। पीठ UTR verify करके booking confirm करेगा।";
+        note.hidden = false;
+        showToast("✓ WhatsApp चुनिए — बस Send दबाना है।");
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          note.textContent = "आपने share बंद कर दिया। दोबारा भेजने के लिए ऊपर का हरा बटन दबाइए।";
+          note.hidden = false;
+          return;
+        }
+        // Share failed (browser restriction) — safe fallback to text WhatsApp
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try { navigator.clipboard.writeText(message).catch(() => {}); } catch (e2) {}
+        }
+        window.location.href = waLink(message);
+        note.textContent = "WhatsApp text message खुल रहा है — UTR message में है, कृपया screenshot attach करके Send दबाइए।";
+        note.hidden = false;
+      }
     });
 
     $("#editBtn").addEventListener("click", () => {
@@ -1147,60 +1281,134 @@
     $$(".star-btn", form).forEach((b) => {
       b.addEventListener("click", () => { selectedRating = Number(b.dataset.star || 0); paintStars(); b.closest(".field").classList.remove("invalid"); });
     });
-    ["#rName", "#rEmail", "#rMsg"].forEach((sel) => {
-      $(sel).addEventListener("input", () => $(sel).closest(".field").classList.remove("invalid"));
+    const validPhone = (v) => {
+      const d = String(v || "").replace(/\D/g, "");
+      return d.length === 10 || (d.length === 12 && d.startsWith("91")) || (d.length === 13 && d.startsWith("091"));
+    };
+
+    /* Details भरी पर Submit नहीं किया — तब भी विवरण Sheets (Actions tab) में पहुँचे */
+    let reviewSubmitted = false;
+    let lastDraftSig = "";
+    let draftTimer = null;
+    function draftSnapshot() {
+      return {
+        name: ($("#rName").value || "").trim(),
+        phone: ($("#rPhone").value || "").trim(),
+        email: ($("#rEmail").value || "").trim(),
+        text: ($("#rMsg").value || "").trim(),
+        rating: selectedRating || 0
+      };
+    }
+    function hasDraftProgress(d) {
+      return d.name.length >= 2 || d.phone.replace(/\D/g, "").length >= 6 || d.text.length >= 3 || d.email.includes("@");
+    }
+    function sendDraft(reason) {
+      if (reviewSubmitted || form.hidden) return;
+      const d = draftSnapshot();
+      if (!hasDraftProgress(d)) return;
+      const sig = JSON.stringify(d);
+      if (sig === lastDraftSig) return;
+      lastDraftSig = sig;
+      const note = [
+        "Status: भरा गया पर Submit नहीं किया (" + reason + ")",
+        "नाम: " + (d.name || "-"),
+        "मोबाइल: " + (d.phone || "-"),
+        "Email: " + (d.email || "-"),
+        "Rating: " + (d.rating || 0) + "/5",
+        "अनुभव: " + (d.text || "-").slice(0, 500)
+      ].join(" | ");
+      if (SHEETS && SHEETS.logAction) {
+        SHEETS.logAction({ ref: "", actor: "Review Draft (" + (d.phone || d.name || "Website") + ")", action: "अधूरा Review — Submit नहीं हुआ", note: note });
+      }
+    }
+    function scheduleDraft(ms) {
+      if (reviewSubmitted) return;
+      if (draftTimer) clearTimeout(draftTimer);
+      draftTimer = setTimeout(() => sendDraft("auto-save"), ms);
+    }
+
+    ["#rName", "#rPhone", "#rEmail", "#rMsg"].forEach((sel) => {
+      $(sel).addEventListener("input", () => {
+        $(sel).closest(".field").classList.remove("invalid");
+        scheduleDraft(3500);
+      });
+      $(sel).addEventListener("blur", () => scheduleDraft(600));
     });
+    $$(".star-btn", form).forEach((b) => {
+      b.addEventListener("click", () => scheduleDraft(2500));
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) sendDraft("पेज छोड़ा / tab बदला");
+    });
+    window.addEventListener("pagehide", () => sendDraft("पेज बंद किया"));
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const name = $("#rName").value.trim();
+      const phone = $("#rPhone").value.trim();
       const email = $("#rEmail").value.trim().toLowerCase();
       const text = $("#rMsg").value.trim();
       let ok = true;
       const bad = (id) => { $(id).closest(".field").classList.add("invalid"); ok = false; };
       $$(".field.invalid", form).forEach((f) => f.classList.remove("invalid"));
       if (name.length < 2) bad("#f-rname");
-      if (!validEmail(email)) bad("#f-remail");
+      if (!validPhone(phone)) bad("#f-rphone");
+      if (email && !validEmail(email)) bad("#f-remail");
       if (!selectedRating) bad("#f-rrating");
       if (text.length < 10 || text.length > 500) bad("#f-rmsg");
-      if (!ok) { showToast("कृपया सही नाम, genuine email, rating और अनुभव भरें।"); return; }
+      if (!ok) { showToast("कृपया सही नाम, 10 अंकों का मोबाइल नंबर, rating और अनुभव भरें।"); return; }
 
       const submitBtn = form.querySelector('button[type="submit"]');
       const oldBtnText = submitBtn ? submitBtn.textContent : "";
-      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Email verify हो रहा है…"; }
+      let domainCheck = "not-given";
 
-      const domain = email.split("@")[1] || "";
-      const domainOk = await domainHasMail(domain);
-      if (domainOk === false) {
-        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = oldBtnText; }
-        bad("#f-remail");
-        showToast("यह email domain सही नहीं लग रहा। कृपया genuine email ID डालें।");
-        return;
+      if (email) {
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Email verify हो रहा है…"; }
+        const domain = email.split("@")[1] || "";
+        const domainOk = await domainHasMail(domain);
+        if (domainOk === false) {
+          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = oldBtnText; }
+          bad("#f-remail");
+          showToast("यह email domain सही नहीं लग रहा — सही email डालें या खाली छोड़ दें।");
+          return;
+        }
+        domainCheck = domainOk === true ? "mx-ok" : "unknown";
       }
+
+      reviewSubmitted = true;
+      if (draftTimer) { clearTimeout(draftTimer); draftTimer = null; }
 
       const rec = {
         ref: "REV-" + makeRef().slice(5),
-        name: name, email: email, rating: selectedRating, text: text,
+        name: name, phone: phone, email: email, rating: selectedRating, text: text,
         place: "", date: new Date().toISOString().slice(0, 10),
         approved: false, verified: false,
-        emailDomainCheck: domainOk === true ? "mx-ok" : "unknown"
+        emailDomainCheck: domainCheck
       };
       const local = loadLocal();
       local.unshift(rec);
       saveLocal(local);
 
       if (SHEETS && SHEETS.logReview) SHEETS.logReview(rec);
+      /* मोबाइल नंबर के साथ पूरा विवरण Actions tab में भी — Sheets में तुरंत पहुँचे बिना Apps Script redeploy */
+      if (SHEETS && SHEETS.logAction) {
+        SHEETS.logAction({
+          ref: rec.ref, actor: "Review (" + name + ")", action: "Review Submitted",
+          note: "मोबाइल: " + phone + " | Email: " + (email || "-") + " | Rating: " + selectedRating + "/5 | अनुभव: " + text
+        });
+      }
       const track = SHEETS.portalInfo ? SHEETS.portalInfo() : { portal: "Direct", src: "", utmSource: "", referrer: "" };
       if (SHEETS.logTraffic) SHEETS.logTraffic("review", { ref: rec.ref, portal: track.portal || PLATFORM, src: track.src, utmSource: track.utmSource, referrer: track.referrer });
 
       if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = oldBtnText; }
       form.hidden = true;
       $("#reviewDone").hidden = false;
-      showToast("✓ अनुभव दर्ज हो गया — verify के बाद दिखाया जाएगा।");
+      showToast("✓ अनुभव दर्ज हो गया — पीठ की जाँच के बाद दिखाया जाएगा।");
     });
 
     $("#reviewAgain").addEventListener("click", () => {
       form.reset(); selectedRating = 0; paintStars();
+      reviewSubmitted = false; lastDraftSig = ""; draftTimer = null;
       $$(".field.invalid", form).forEach((f) => f.classList.remove("invalid"));
       form.hidden = false; $("#reviewDone").hidden = true;
     });
@@ -1300,9 +1508,13 @@
   function initNavigation() {
     initHistoryTracking();
 
+    let lastOpenViewTap = { view: "", t: 0 };
     $$("[data-open-view]").forEach((b) => b.addEventListener("click", (e) => {
       e.preventDefault();
       const view = b.getAttribute("data-open-view");
+      const now = Date.now();
+      if (lastOpenViewTap.view === view && now - lastOpenViewTap.t < 700) return;
+      lastOpenViewTap = { view: view, t: now };
       const map = { home: "#top", paramaarsh: "#seva", rashifal: "#rashifal", mulank: "#mulank", japa: "#japa", sadhna: "#sadhna" };
       const scrollTo = b.getAttribute("data-scroll-to") || null;
       const hash = scrollTo ? "#" + scrollTo : (map[view] || VIEW_HOME_HASH);

@@ -93,6 +93,32 @@ function setTz_() {
   } catch (err) { /* timezone set fail ho to booking save kabhi block na ho */ }
 }
 
+/* Payment screenshot ko Peeth ke Google Drive folder me save karta hai (link shareable) */
+function paymentDriveFolder_() {
+  const FOLDER_NAME = 'KASP Payment Screenshots';
+  const it = DriveApp.getFoldersByName(FOLDER_NAME);
+  return it.hasNext() ? it.next() : DriveApp.createFolder(FOLDER_NAME);
+}
+
+function savePaymentScreenshot_(opts) {
+  try {
+    const data = String((opts && opts.data) || '');
+    if (!data || data.length > 3000000) return { ok: false, error: 'image_empty_or_too_large' };
+    const bytes = Utilities.base64Decode(data);
+    const mime = (opts.mime && /^image\//.test(opts.mime)) ? opts.mime : 'image/jpeg';
+    const ext = mime.indexOf('png') > -1 ? '.png' : '.jpg';
+    const refSafe = String(opts.ref || 'KASP').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 30) || 'KASP';
+    const stamp = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyyMMdd_HHmmss');
+    const blob = Utilities.newBlob(bytes, mime, refSafe + '_' + stamp + ext);
+    const file = paymentDriveFolder_().createFile(blob);
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    const fileId = file.getId();
+    return { ok: true, fileId: fileId, url: 'https://drive.google.com/file/d/' + fileId + '/view' };
+  } catch (err) {
+    return { ok: false, error: String(err) };
+  }
+}
+
 function parseBody_(e) {
   try {
     if (e && e.postData && e.postData.contents) return JSON.parse(e.postData.contents);
@@ -223,6 +249,16 @@ function doPost(e) {
           ]);
           append_('Actions', [t, ref, 'Website', 'Review Submitted', '', '', '', '', 'Rating ' + (Number(d.rating) || 0) + '/5', sid]);
           break;
+
+        case 'screenshotUpload': {
+          const up = savePaymentScreenshot_({
+            ref: ref || ('PAY-' + String(phone || '').slice(-6)),
+            data: d.data || '',
+            mime: d.mime || 'image/jpeg'
+          });
+          if (!up.ok) return respond_(up);
+          return respond_({ ok: true, type: 'screenshotUpload', fileId: up.fileId, url: up.url });
+        }
 
         default:
           return respond_({ ok: false, error: 'unknown type' });

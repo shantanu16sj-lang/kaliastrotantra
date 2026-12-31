@@ -172,6 +172,13 @@ Instagram/YouTube/Facebook के in-app browser referrer हटा देते
 - Booking submit के बाद `tn=` में `KASP-XXXXXX | Consultancy Dakshina` जुड़ जाता है ताकि भुगतान का मिलान हो सके
 - **कोई payment gateway / API नहीं** — सीधा UPI deep link + locally generated QR; पुष्टि WhatsApp पर होती है
 - **Mobile (≤680px / touch):** QR **default छिपा** रहता है — "**Pay with UPI**" बटन दबाते ही GPay / PhonePe / Paytm / BHIM में amount pre-filled खुलता है (scan की ज़रूरत नहीं); अगर QR चाहिए तो "**Generate QR**" बटन से QR generate/show हो जाता है (दूसरे डिवाइस से scan करने के लिए) · **Desktop:** "Pay with UPI" + "UPI ID Copy करें" + offline QR दिखता है
+
+### Payment Screenshot + UTR सीधे पीठ के WhatsApp नंबर पर (Google Drive upload)
+- सदस्य UTR + screenshot डालकर "पीठ के WhatsApp नंबर पर भेजें" दबाता है।
+- Website screenshot को Apps Script (`type: "screenshotUpload"`) से **आपके Google Drive के `KASP Payment Screenshots` folder** में save करती है (`Anyone with link` view permission)।
+- फिर WhatsApp **सीधे पीठ के नंबर** पर खुलता है (`https://wa.me/917568567131?text=...`) — message में UTR और screenshot का Drive link पहले से लगा होता है, सदस्य को **सिर्फ Send** दबाना होता है (WhatsApp contact picker नहीं आता)।
+- Screenshot का Drive link Google Sheet के `Payments` टैब (`Screenshot Link` column) में भी सेव होता है — सदस्य Send दबाए न दबाए, screenshot आपके पास रहता है।
+- **एक बार ज़रूरी:** नया `google-apps-script/Code.gs` Apps Script में paste करें, **Save** करें और **Deploy → Manage deployments → ✏️ Edit → New version → Deploy** करें। Drive scope के लिए जब पूछे तो **Review permissions → Allow** दबाएँ (Drive folder `KASP Payment Screenshots` अपने आप बन जाता है)। Apps Script update नहीं होने तक पुराना flow fallback की तरह सीधे नंबर पर UTR message खोलता है।
 - UPI ID बदलनी हो तो सिर्फ `data.js` में `CONFIG.UPI.id` बदलें — सभी links, QR, टेक्स्ट और WhatsApp मैसेज अपने आप अपडेट हो जाएँगे
 
 ## Agla optional upgrade

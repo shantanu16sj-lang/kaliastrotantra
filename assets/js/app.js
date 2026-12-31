@@ -1060,36 +1060,47 @@
       }
     });
 
-    function shrinkImageFile(file) {
-      return new Promise((resolve) => {
-        if (!file || file.size < 600 * 1024 || !window.HTMLCanvasElement) { resolve(file); return; }
-        let url = "";
-        try { url = URL.createObjectURL(file); } catch (e) { resolve(file); return; }
-        const img = new Image();
-        const done = (f) => { try { URL.revokeObjectURL(url); } catch (e) {} resolve(f); };
-        img.onload = () => {
-          try {
-            const maxDim = 1280;
-            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-            const w = Math.max(1, Math.round(img.width * scale));
-            const h = Math.max(1, Math.round(img.height * scale));
-            const cv = document.createElement("canvas");
-            cv.width = w; cv.height = h;
-            cv.getContext("2d").drawImage(img, 0, 0, w, h);
-            cv.toBlob((blob) => {
-              if (!blob) { done(file); return; }
-              try { done(new File([blob], "payment-" + (lastBooking ? lastBooking.ref : "utr") + ".jpg", { type: "image/jpeg" })); }
-              catch (e) { done(file); }
-            }, "image/jpeg", 0.82);
-          } catch (e) { done(file); }
+    function fileToUploadPayload(file) {
+      const readRaw = () => new Promise((resolve) => {
+        const r = new FileReader();
+        r.onload = () => {
+          const s = String(r.result || "");
+          resolve({ data: s.indexOf(",") > -1 ? s.split(",")[1] : s, mime: file.type || "image/jpeg" });
         };
-        img.onerror = () => done(file);
+        r.onerror = () => resolve(null);
+        r.readAsDataURL(file);
+      });
+      return new Promise((resolve) => {
+        if (!file || !window.HTMLCanvasElement) { readRaw().then(resolve); return; }
+        let url = "";
+        try { url = URL.createObjectURL(file); } catch (e) { readRaw().then(resolve); return; }
+        const img = new Image();
+        const cleanup = () => { try { URL.revokeObjectURL(url); } catch (e) {} };
+        img.onload = () => {
+          cleanup();
+          try {
+            const drawJpeg = (maxDim, q) => {
+              const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+              const w = Math.max(1, Math.round(img.width * scale));
+              const h = Math.max(1, Math.round(img.height * scale));
+              const cv = document.createElement("canvas");
+              cv.width = w; cv.height = h;
+              cv.getContext("2d").drawImage(img, 0, 0, w, h);
+              return cv.toDataURL("image/jpeg", q).split(",")[1];
+            };
+            let b64 = drawJpeg(1200, 0.82);
+            if (b64.length > 1200000) b64 = drawJpeg(960, 0.68);
+            if (!b64 || b64.length > 2500000) { readRaw().then(resolve); return; }
+            resolve({ data: b64, mime: "image/jpeg" });
+          } catch (e) { readRaw().then(resolve); }
+        };
+        img.onerror = () => { cleanup(); readRaw().then(resolve); };
         img.src = url;
       });
     }
 
-    function buildPaymentMessage(utr) {
-      return [
+    function buildPaymentMessage(utr, shotUrl) {
+      const lines = [
         "🙏 जय माँ काली — दक्षिणा भुगतान की जानकारी",
         "संदर्भ: " + lastBooking.ref,
         "नाम: " + lastBooking.name,
@@ -1097,16 +1108,25 @@
         "सेवा: " + lastBooking.service,
         "तिथि: " + lastBooking.date + " · समय: " + lastBooking.slot,
         "दक्षिणा: " + inr(lastBooking.amount) + " (UPI: " + C.UPI.id + ")",
-        "UPI UTR / Ref: " + utr,
-        "",
-        "Payment screenshot साथ attached है — कृपया verify करके booking confirm करें। धन्यवाद।"
-      ].join("\n");
+        "UPI UTR / Ref: " + utr
+      ];
+      if (shotUrl) {
+        lines.push("📸 Payment Screenshot: " + shotUrl);
+        lines.push("", "कृपया UTR और screenshot verify करके booking confirm करें। धन्यवाद।");
+      } else {
+        lines.push("", "Payment screenshot नीचे / साथ में भेज रहा हूँ — कृपया verify करके booking confirm करें। धन्यवाद।");
+      }
+      return lines.join("\n");
     }
 
+    let payUploading = false;
     $("#payDeclare").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (payUploading) return;
       if (!lastBooking) { showToast("पहले booking विवरण तैयार करें।"); return; }
       const note = $("#payDeclareNote");
+      const payBtn = $("#paySubmitBtn");
+      const openLink = $("#payWaOpenLink");
       const utr = $("#inUtr").value.trim().replace(/\s+/g, "");
       const file = $("#inPayShot").files && $("#inPayShot").files[0];
       const utrOk = /^[A-Za-z0-9]{6,40}$/.test(utr);
@@ -1120,60 +1140,59 @@
         showToast("⚠ UTR और payment screenshot दोनों ज़रूरी हैं।");
         return;
       }
-      if (file.size > 15 * 1024 * 1024) {
+      if (file.size > 20 * 1024 * 1024) {
         $("#f-payShot").classList.add("invalid");
-        note.textContent = "Screenshot 15 MB से छोटा रखें — कृपया normal screenshot चुनें।";
+        note.textContent = "Screenshot 20 MB से छोटा रखें — कृपया normal screenshot चुनें।";
         note.hidden = false;
         return;
       }
 
-      const message = buildPaymentMessage(utr);
-      const canFilesNow = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+      payUploading = true;
+      const btnLabel = payBtn ? payBtn.textContent : "";
+      if (payBtn) { payBtn.disabled = true; payBtn.textContent = "Screenshot upload हो रहा है… कृपया रुकें"; }
+      note.textContent = "Screenshot पीठ के Google Drive पर upload हो रहा है, कृपया 5–10 सेकंड प्रतीक्षा करें…";
+      note.hidden = false;
 
+      const payload = await fileToUploadPayload(file);
+      let up = null;
+      if (payload && payload.data && SHEETS.uploadScreenshot) {
+        up = await SHEETS.uploadScreenshot({
+          ref: lastBooking.ref, name: lastBooking.name, phone: lastBooking.phone,
+          data: payload.data, mime: payload.mime
+        });
+      }
+      payUploading = false;
+      if (payBtn) { payBtn.disabled = false; payBtn.textContent = btnLabel; }
+
+      if (up && up.ok && up.url) {
+        const message = buildPaymentMessage(utr, up.url);
+        const waUrl = "https://wa.me/" + testWa + "?text=" + encodeURIComponent(message);
+        SHEETS.logPayment({
+          ref: lastBooking.ref, name: lastBooking.name, phone: lastBooking.phone,
+          amount: lastBooking.amount, upiId: C.UPI.id, utr,
+          screenshot: up.url, paymentType: "Consultancy Dakshina"
+        });
+        if (openLink) { openLink.href = waUrl; openLink.hidden = false; }
+        note.textContent = "✓ Screenshot Google Drive और Sheet में save हो गया। अब पीठ के नंबर (+91 " + testWa.slice(-10) + ") की WhatsApp chat खुल रही है — बस Send दबाइए। (WhatsApp खुद न खुले तो नीचे दिया बटन दबाइए।)";
+        note.hidden = false;
+        showToast("✓ पीठ के WhatsApp नंबर पर खुल रहा है — बस Send दबाइए।");
+        window.location.href = waUrl;
+        return;
+      }
+
+      // Fallback: Drive upload नहीं हो पाया तो भी सीधे पीठ के नंबर की WhatsApp chat खोले
+      const message = buildPaymentMessage(utr, "");
+      const waUrl = "https://wa.me/" + testWa + "?text=" + encodeURIComponent(message);
       SHEETS.logPayment({
         ref: lastBooking.ref, name: lastBooking.name, phone: lastBooking.phone,
         amount: lastBooking.amount, upiId: C.UPI.id, utr,
-        screenshot: "WhatsApp पर भेजा जा रहा है", paymentType: "Consultancy Dakshina"
+        screenshot: "Manual WhatsApp attach", paymentType: "Consultancy Dakshina"
       });
-
-      if (!canFilesNow) {
-        // Fallback (desktop/unsupported browser): WhatsApp text + UTR, screenshot manual attach
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          try { navigator.clipboard.writeText(message).catch(() => {}); } catch (e) {}
-        }
-        const w = window.open(waLink(message), "_blank", "noopener");
-        if (!w) window.location.href = waLink(message);
-        note.textContent = "✓ UTR और विवरण WhatsApp पर खुल गया है (विवरण copy भी हो गया है)। कृपया चुना हुआ screenshot attach करके Send दबाइए।";
-        note.hidden = false;
-        showToast("WhatsApp खुल गया — screenshot attach करके Send दबाएँ।");
-        return;
-      }
-
-      try {
-        const shareFile = await shrinkImageFile(file);
-        const files = (navigator.canShare && navigator.canShare({ files: [shareFile] })) ? [shareFile] : [file];
-        await navigator.share({
-          title: "दक्षिणा भुगतान — " + lastBooking.ref,
-          text: message,
-          files: files
-        });
-        note.textContent = "✓ Share sheet खुल गई थी — WhatsApp चुनिए और बस Send दबाइए। पीठ UTR verify करके booking confirm करेगा।";
-        note.hidden = false;
-        showToast("✓ WhatsApp चुनिए — बस Send दबाना है।");
-      } catch (err) {
-        if (err && err.name === "AbortError") {
-          note.textContent = "आपने share बंद कर दिया। दोबारा भेजने के लिए ऊपर का हरा बटन दबाइए।";
-          note.hidden = false;
-          return;
-        }
-        // Share failed (browser restriction) — safe fallback to text WhatsApp
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          try { navigator.clipboard.writeText(message).catch(() => {}); } catch (e2) {}
-        }
-        window.location.href = waLink(message);
-        note.textContent = "WhatsApp text message खुल रहा है — UTR message में है, कृपया screenshot attach करके Send दबाइए।";
-        note.hidden = false;
-      }
+      if (openLink) { openLink.href = waUrl; openLink.hidden = false; }
+      note.textContent = "WhatsApp पीठ के नंबर (+91 " + testWa.slice(-10) + ") की chat खुल रही है — UTR लगा हुआ है, कृपया screenshot भी चैट में attach करके Send दबाइए।";
+      note.hidden = false;
+      showToast("✓ सीधे पीठ के WhatsApp नंबर की chat खुल रही है।");
+      window.location.href = waUrl;
     });
 
     $("#editBtn").addEventListener("click", () => {

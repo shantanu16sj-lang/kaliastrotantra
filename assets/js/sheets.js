@@ -152,9 +152,35 @@
         ref: rec.ref || "",
         actor: "Devotee",
         action: "Payment Declared",
-        note: inrSafe(rec.amount) + " · UTR " + (rec.utr || "-")
+        note: inrSafe(rec.amount) + " · UTR " + (rec.utr || "-") + (rec.screenshot ? " · Screenshot Drive" : "")
       });
       return sent;
+    },
+    /* Payment screenshot ko Apps Script (Google Drive) par upload karta hai — base64 JSON */
+    async uploadScreenshot(rec) {
+      if (!configured()) return { ok: false, error: "not_configured" };
+      try {
+        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 30000) : null;
+        const res = await fetch(C.SHEETS.url.trim(), {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(Object.assign({}, rec || {}, {
+            type: "screenshotUpload",
+            token: (C.SHEETS && C.SHEETS.token) || "",
+            sid: sessionId(),
+            ts: new Date().toISOString(),
+            portal: portal
+          })),
+          signal: ctrl ? ctrl.signal : undefined
+        });
+        if (timer) clearTimeout(timer);
+        const text = await res.text();
+        const json = JSON.parse(text);
+        return json && json.ok ? json : { ok: false, error: (json && json.error) || "upload_failed" };
+      } catch (e) {
+        return { ok: false, error: String((e && e.message) || e || "upload_error") };
+      }
     },
     logReview(rec) {
       return send("review", rec);

@@ -103,16 +103,39 @@
       "tn=" + encodeURIComponent(note)
     ].join("&");
   }
+  const upiTimers = new Map();
+  function isTouchUpi() {
+    return window.matchMedia("(max-width: 680px), (pointer: coarse)").matches;
+  }
+  function clearUpiTimer(box) {
+    const id = upiTimers.get(box);
+    if (id) { clearInterval(id); upiTimers.delete(box); }
+  }
+  function resetUpiQr(box, qr, btn, service, ref) {
+    clearUpiTimer(box);
+    box.classList.remove("qr-open", "qr-expired");
+    const uri = upiUri(service, ref);
+    box.dataset.qrUri = uri;
+    const timer = box.querySelector(".upi-qr-timer");
+    if (timer) { timer.hidden = true; timer.classList.remove("expired"); timer.textContent = ""; }
+    if (isTouchUpi()) {
+      if (qr) qr.innerHTML = "";
+      if (btn) { btn.textContent = "QR Code Generate करें"; btn.setAttribute("aria-expanded", "false"); }
+    } else {
+      if (qr) {
+        try { qr.innerHTML = window.KASP.makeQrSvg ? window.KASP.makeQrSvg(uri, 184) : ""; }
+        catch (e) { qr.innerHTML = ""; }
+      }
+      if (btn) { btn.textContent = "QR Code Generate करें"; btn.setAttribute("aria-expanded", "true"); }
+    }
+  }
   function renderUpi(boxSel, btnSel, qrSel, amountSel, service, ref) {
     if (!upiReady) return;
-    const uri = upiUri(service, ref);
-    $(boxSel).hidden = false;
-    $(btnSel).href = uri;
+    const box = $(boxSel);
+    box.hidden = false;
+    $(btnSel).href = upiUri(service, ref);
     $(amountSel).textContent = inr(service.price);
-    if (window.KASP.makeQrSvg) {
-      try { $(qrSel).innerHTML = window.KASP.makeQrSvg(uri, 184); }
-      catch (e) { $(qrSel).innerHTML = ""; }
-    }
+    resetUpiQr(box, $(qrSel), box.querySelector(".btn-qr-toggle"), service, ref);
   }
   function copyText(text, successMsg) {
     const done = () => showToast(successMsg);
@@ -868,16 +891,56 @@
     renderUpi("#upiFormBox", "#upiFormBtn", "#upiFormQr", "#upiFormAmount", SERVICES[selectedService], null);
     $("#copyUpiForm").addEventListener("click", () => copyText(C.UPI.id, "✓ UPI ID copy हो गया।"));
     $("#copyUpiSummary").addEventListener("click", () => copyText(C.UPI.id, "✓ UPI ID copy हो गया।"));
-    const bindQrToggle = (btnSel, boxSel) => {
-      const btn = $(btnSel), box = $(boxSel);
+    const bindQrToggle = (btnSel, boxSel, qrSel) => {
+      const btn = $(btnSel), box = $(boxSel), qr = $(qrSel);
+      let timerEl = box.querySelector(".upi-qr-timer");
+      if (!timerEl) {
+        timerEl = el("div", "upi-qr-timer");
+        timerEl.setAttribute("aria-live", "polite");
+        timerEl.hidden = true;
+        qr.parentNode.insertBefore(timerEl, qr);
+      }
       btn.addEventListener("click", () => {
-        const open = box.classList.toggle("qr-open");
-        btn.textContent = open ? "QR छिपाएँ" : "Generate QR";
-        btn.setAttribute("aria-expanded", open ? "true" : "false");
+        if (!isTouchUpi()) return;
+        clearUpiTimer(box);
+        const uri = box.dataset.qrUri || upiUri(SERVICES[selectedService], null);
+        try { qr.innerHTML = window.KASP.makeQrSvg ? window.KASP.makeQrSvg(uri, 184) : ""; }
+        catch (e) { qr.innerHTML = ""; }
+        if (!qr.innerHTML) { showToast("QR नहीं बन पाया — पुनः प्रयास करें।"); return; }
+
+        box.classList.remove("qr-expired");
+        box.classList.add("qr-open");
+        timerEl.classList.remove("expired");
+        timerEl.hidden = false;
+        let left = 120;
+        const paint = () => {
+          timerEl.innerHTML = "⏱ QR <b>" + left + " सेकंड</b> में expire होगा · इसे 2 मिनट के भीतर scan करें";
+        };
+        paint();
+        btn.textContent = "QR दोबारा Generate करें";
+        btn.setAttribute("aria-expanded", "true");
+
+        const id = setInterval(() => {
+          left -= 1;
+          if (left <= 0) {
+            clearInterval(id);
+            upiTimers.delete(box);
+            box.classList.remove("qr-open");
+            box.classList.add("qr-expired");
+            qr.innerHTML = "";
+            timerEl.classList.add("expired");
+            timerEl.textContent = "❌ QR Expire हो गया — नई QR बनाने के लिए नीचे दबाइए";
+            btn.textContent = "नया QR Generate करें";
+            btn.setAttribute("aria-expanded", "false");
+            return;
+          }
+          paint();
+        }, 1000);
+        upiTimers.set(box, id);
       });
     };
-    bindQrToggle("#qrToggleForm", "#upiFormBox");
-    bindQrToggle("#qrToggleSummary", "#upiSummaryBox");
+    bindQrToggle("#qrToggleForm", "#upiFormBox", "#upiFormQr");
+    bindQrToggle("#qrToggleSummary", "#upiSummaryBox", "#upiSummaryQr");
 
     ["#inName", "#inPhone", "#inDob", "#inService"].forEach((sel) => {
       $(sel).addEventListener("input", () => $(sel).closest(".field").classList.remove("invalid"));
@@ -1312,7 +1375,7 @@
   observeReveals();
 
   // WhatsApp floating / sticky links with source greeting
-  const greeting = "ॐ नमस्ते, मुझे " + C.name + " में परामर्श बुक करना है।";
+  const greeting = "ॐ काली, मुझे " + C.name + " में परामर्श बुक करना है।";
   $("#stickyWa").href = waLink(greeting);
   $("#waFloat").href = waLink(greeting);
   const telLink = $('.sticky-bar a[href^="tel:"]');

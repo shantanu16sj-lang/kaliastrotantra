@@ -501,16 +501,26 @@ input[type="date"], input[type="time"], input[type="text"], input[type="tel"], s
 .upi-note-mobile { display: none; }
 .btn-qr-toggle { display: none; }
 
-/* Mobile / touch: QR default छिपा, "Pay with UPI" सीधा deep link; "Generate QR" से QR खुले */
+.upi-qr-timer { display: block; margin: 12px auto 2px; color: var(--gold2); font-size: .92rem; font-weight: 600; line-height: 1.45; }
+.upi-qr-timer b { font-size: 1.05rem; }
+.upi-qr-timer.expired { color: #ffb4a2; font-weight: 700; }
+.upi-box.qr-expired .btn-qr-toggle { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(212,164,55,.2); }
+
+/* Mobile / touch: सीधे UPI App se pay + नीचे 120 सेकंड timed QR option */
 @media (max-width: 680px), (pointer: coarse) {
   .upi-qr { display: none !important; }
   .upi-box.qr-open .upi-qr { display: inline-block !important; }
-  .upi-note-desktop, .btn-copy-upi { display: none; }
-  .upi-note-mobile, .upi-mobile-hint, .btn-qr-toggle { display: inline-flex; }
+  .upi-note-desktop { display: none; }
+  .upi-note-mobile, .upi-mobile-hint, .btn-qr-toggle, .btn-copy-upi { display: inline-flex; }
   .upi-mobile-hint { display: block; }
   .upi-actions { flex-direction: column; }
   .upi-actions .btn { width: 100%; min-height: 52px; }
-  .upi-actions .btn-upi { order: -1; font-size: 1rem; font-weight: 800; }
+  .upi-actions .btn-upi { display: inline-flex; order: 1; font-size: 1rem; font-weight: 800; }
+  .upi-actions .btn-qr-toggle {
+    order: 2; font-weight: 800; font-size: 1rem;
+    background: rgba(212,164,55,.12); border: 1.5px solid var(--gold); color: var(--gold2);
+  }
+  .upi-actions .btn-copy-upi { order: 3; }
 }
 .submit-btn { width: 100%; }
 .booking-disclaimer { color: var(--muted); font-size: .86rem; margin-top: 14px; text-align: center; }

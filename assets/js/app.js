@@ -45,7 +45,8 @@
     sadhna: "sadhna",
     shivir: "sadhna",
     jhalak: "sadhna",
-    reviews: "home"
+    reviews: "home",
+    "daily-icon-row": "home"
   };
   const VIEW_TITLES = {
     home: "",
@@ -408,6 +409,12 @@
     const key = hash.replace(/^#/, "");
 
     if (hash === "#booking") {
+      const svcParam = params.get("service");
+      if (svcParam !== null && $("#inService")) {
+        const svcIdx = Math.max(0, Math.min(SERVICES.length - 1, Number(svcParam) || 0));
+        $("#inService").value = String(svcIdx);
+        $("#inService").dispatchEvent(new Event("change"));
+      }
       if ($("#bookingPage").hidden) openBooking(null, true);
       return;
     }
@@ -419,7 +426,7 @@
       return;
     }
     const targetView = isTopicHash ? currentView : (HASH_TO_VIEW[key] || "home");
-    const isAnchor = ["parichay", "shivir", "jhalak", "reviews"].includes(key);
+    const isAnchor = ["parichay", "shivir", "jhalak", "reviews", "daily-icon-row"].includes(key);
     let targetY = null;
     if (mode === "traverse") {
       targetY = traverseScrollY != null ? traverseScrollY : (entryScroll[curEntryId] != null ? entryScroll[curEntryId] : 0);

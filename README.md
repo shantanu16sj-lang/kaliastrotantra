@@ -17,6 +17,23 @@ vercel.json                 # Vercel security headers (कोई build step न�
 robots.txt / sitemap.xml    # SEO
 ```
 
+## Bilingual Website — हिन्दी | English (jaise Bhairavidham)
+
+- **हिन्दी (default):** Mojeooda URLs wahi rehte hain (`/` aur `/panchang.html`…).
+- **English:** Clean `/en/` URLs — `/en/` (home) aur `/en/panchang.html`, `/en/upay.html`, `/en/vichar.html`, `/en/dosh-rajyog.html`, `/en/man-samasya.html`, `/en/mantra-jap.html` (`vercel.json` mein rewrites se wahi single HTML files serve hote hain — koi duplicate HTML copy nahi hai).
+- **Language switcher:** Har public page ke header top bar mein **हिन्दी | English** pill hai. Bhasha badalne par form inputs aur mala counter preserve rehte hain, aur `localStorage` (`kasp_lang`) mein choice save hoti hai. Local test ke liye `?lang=en` parameter bhi kaam karta hai.
+- **SEO:** Per-language `<title>`, meta description, `canonical`, `hreflang` (`hi`, `en`, `x-default`) aur saaf hreflang `sitemap.xml` (bina `#hash` URLs ke).
+
+### Nayi files
+| File | Kya hai |
+|---|---|
+| `assets/js/i18n-dict.js` | Saare UI labels, buttons, toasts, meta titles/descriptions aur feature pages ke Hindi/English strings (`window.KASP_DICT` + `KASP_FEATURE_EN`) |
+| `assets/js/data-en.js` | `data.js` ke data (`SERVICES`, `TOPICS`, `DHARA`, `RASHIS`, `HORO_EN`, `NUM_MEANING_EN`, `SHIVIR_EN`, `REVIEWS`) ki English + shuddh Hindi display names |
+| `assets/js/i18n.js` | Language engine: switcher, `/en/` URL helper, links, canonical/hreflang aur `kasp:lang` event |
+| `assets/css/i18n.css` | Language switcher pill styles, English headings font (`Cormorant Garamond`) aur gradient-title visibility fix |
+
+> **Backend & WhatsApp niyam:** `SERVICES[i].name` (canonical string) Sheet/WhatsApp ke liye fixed hai — Google Sheets, `Code.gs` aur `admin.html` mein koi badlav nahi karna padta. Gurudev ko bheja jaane wala WhatsApp booking message Hindi labels mein hi jata hai (English booking par message mein `भाषा: English` line judti hai). Admin/Meet/Member-Live (`admin.html`, `vmember.html`, `meet.html`) pehle ki tarah hain.
+
 ## Local preview
 
 ```powershell

@@ -22,6 +22,10 @@
 
   const $ = (s, root) => (root || document).querySelector(s);
   const $$ = (s, root) => Array.from((root || document).querySelectorAll(s));
+  const isEn = () => !!(window.KASP.i18n && window.KASP.i18n.lang === "en");
+  const t = (key) => (window.KASP.i18n ? window.KASP.i18n.t(key) : key);
+  const svcDispName = (s) => (isEn() ? (s.nameEn || s.name) : (s.nameHi || s.name));
+  const RASHI_WESTERN = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -52,10 +56,13 @@
     home: "",
     paramaarsh: "परामर्श सेवाएँ",
     rashifal: "रोज़ का राशिफल",
-    mulank: "मूलांक Calculator",
-    japa: "मंत्र जाप",
+    mulank: "मूलांक कैलकुलेटर",
+    japa: "मंत्र जप",
     sadhna: "साधना, शिविर व झलकियाँ"
   };
+  let lastNumCalc = null;
+  let refreshReviewsFn = null;
+  let refreshShivirStaticFn = null;
 
   let currentView = "home";
   let selectedService = 0;
@@ -121,13 +128,13 @@
     if (timer) { timer.hidden = true; timer.classList.remove("expired"); timer.textContent = ""; }
     if (isTouchUpi()) {
       if (qr) qr.innerHTML = "";
-      if (btn) { btn.textContent = "QR Code Generate करें"; btn.setAttribute("aria-expanded", "false"); }
+      if (btn) { btn.textContent = t("qrGenerate"); btn.setAttribute("aria-expanded", "false"); }
     } else {
       if (qr) {
         try { qr.innerHTML = window.KASP.makeQrSvg ? window.KASP.makeQrSvg(uri, 184) : ""; }
         catch (e) { qr.innerHTML = ""; }
       }
-      if (btn) { btn.textContent = "QR Code Generate करें"; btn.setAttribute("aria-expanded", "true"); }
+      if (btn) { btn.textContent = t("qrGenerate"); btn.setAttribute("aria-expanded", "true"); }
     }
   }
   function renderUpi(boxSel, btnSel, qrSel, amountSel, service, ref) {
@@ -146,7 +153,7 @@
       document.body.append(ta);
       ta.select();
       try { document.execCommand("copy"); done(); }
-      catch (err) { showToast("Copy नहीं हो पाया — कृपया स्वयं copy कीजिए।"); }
+      catch (err) { showToast(t("toastCopyFail")); }
       ta.remove();
     };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
@@ -317,27 +324,33 @@
     document.body.classList.remove("topic-open");
   }
 
-  function renderTopic(t) {
+  function renderTopic(topic) {
     const page = $("#topicPage");
     if (!page) return;
-    const body = t.body.map((p) => "<p>" + p + "</p>").join("");
-    const chips = t.features.map((f) =>
+    const loc = (isEn() && topic.en) ? topic.en : topic;
+    const body = loc.body.map((p) => "<p>" + p + "</p>").join("");
+    const chips = loc.features.map((f) =>
       '<div class="topic-chip"><span aria-hidden="true">' + f[0] + '</span><b>' + f[1] + '</b></div>'
     ).join("");
+    const bgSrc = topic.image && topic.image.indexOf("assets/") === 0 ? "/" + topic.image : topic.image;
     page.innerHTML =
-      '<img class="topic-bg" src="' + t.image + '" alt="" aria-hidden="true" decoding="async">' +
+      '<img class="topic-bg" src="' + bgSrc + '" alt="" aria-hidden="true" decoding="async">' +
       '<div class="topic-inner">' +
-        '<div class="topic-top"><button class="topic-back" type="button" data-topic-back>← वापस</button>' +
-        '<img class="topic-logo" src="assets/images/site-emblem.png" alt="Kaali Astro Spiritual Sadhna Peeth"></div>' +
+        '<div class="topic-top"><button class="topic-back" type="button" data-topic-back>' + t("topicBack") + '</button>' +
+        '<div class="topic-top-right"><div class="lang-switch" role="group" aria-label="Language / भाषा">' +
+          '<button type="button" data-lang="hi"' + (isEn() ? "" : ' class="active"') + '>हिन्दी</button>' +
+          '<button type="button" data-lang="en"' + (isEn() ? ' class="active"' : "") + '>English</button>' +
+        '</div>' +
+        '<img class="topic-logo" src="/assets/images/site-emblem.png" alt="Kaali Astro Spiritual Sadhna Peeth"></div></div>' +
         '<div class="topic-head">' +
-          '<p class="topic-eyebrow">✦ ' + t.icon + ' ✦</p>' +
-          '<h1 class="topic-title">' + t.title + '</h1>' +
-          '<p class="topic-tagline">' + t.tagline + '</p>' +
+          '<p class="topic-eyebrow">✦ ' + topic.icon + ' ✦</p>' +
+          '<h1 class="topic-title">' + loc.title + '</h1>' +
+          '<p class="topic-tagline">' + loc.tagline + '</p>' +
           '<div class="topic-divider" aria-hidden="true"></div>' +
         '</div>' +
         '<div class="topic-card">' + body + '</div>' +
-        '<button class="btn btn-gold topic-book" type="button" data-topic-book>' + t.icon + ' Book Now</button>' +
-        '<p class="topic-note">100% गोपनीय · व्यक्तिगत परामर्श</p>' +
+        '<button class="btn btn-gold topic-book" type="button" data-topic-book>' + topic.icon + ' ' + t("topicBook") + '</button>' +
+        '<p class="topic-note">' + t("topicNote") + '</p>' +
         '<div class="topic-features">' + chips + '</div>' +
       '</div>';
     const back = page.querySelector("[data-topic-back]");
@@ -352,19 +365,19 @@
     const book = page.querySelector("[data-topic-book]");
     if (book) book.addEventListener("click", () => {
       closeTopic();
-      openBooking(t.serviceIdx != null ? t.serviceIdx : 0);
+      openBooking(topic.serviceIdx != null ? topic.serviceIdx : 0);
     });
   }
 
   function showTopic(key, opts) {
     opts = typeof opts === "boolean" ? { fromHistory: opts } : (opts || {});
-    const t = TOPIC_BY_KEY[key];
-    if (!t) return false;
+    const topic = TOPIC_BY_KEY[key];
+    if (!topic) return false;
     if (!opts.fromHistory) {
       topicSavedY = lastMainView.y != null ? lastMainView.y : (window.scrollY || window.pageYOffset || 0);
     }
     activeTopic = key;
-    renderTopic(t);
+    renderTopic(topic);
     const page = $("#topicPage");
     if (page) {
       page.hidden = false;
@@ -387,7 +400,7 @@
     });
     const isHome = currentView === "home";
     $$("[data-view-bar]").forEach((bar) => bar.hidden = isHome);
-    $$("[data-view-title]").forEach((t) => t.textContent = VIEW_TITLES[currentView] || "");
+    $$("[data-view-title]").forEach((n) => n.textContent = isHome ? "" : t("view_" + currentView));
 
     observeReveals();
     if (typeof opts.y === "number") {
@@ -462,10 +475,10 @@
       card.setAttribute("aria-pressed", i === selectedService ? "true" : "false");
       const icon = el("span", "icon", svc.icon);
       icon.setAttribute("aria-hidden", "true");
-      card.append(icon, el("h3", "", svc.name), el("p", "", svc.desc));
+      card.append(icon, el("h3", "", svcDispName(svc)), el("p", "", isEn() && svc.descEn ? svc.descEn : svc.desc));
       const row = el("div", "price-row");
       row.append(el("span", "price", inr(svc.price)));
-      row.append(el("span", "pick", i === selectedService ? "✓ चुनी हुई" : "Booking के लिए tap करें"));
+      row.append(el("span", "pick", i === selectedService ? t("svcSelected") : t("svcTap")));
       card.append(row);
       card.addEventListener("click", () => {
         selectedService = i;
@@ -474,7 +487,7 @@
       });
       grid.append(card);
     });
-    $("#selName").textContent = SERVICES[selectedService].name;
+    $("#selName").textContent = svcDispName(SERVICES[selectedService]);
     $("#selPrice").textContent = inr(SERVICES[selectedService].price);
   }
 
@@ -500,7 +513,7 @@
   function renderRashi() {
     const now = new Date();
     const seed = now.getFullYear() + "-" + (now.getMonth() + 1) + "-" + now.getDate();
-    $("#rashiDate").textContent = "आज · " + fmtDate(now);
+    $("#rashiDate").textContent = t("todayDot") + fmtDate(now);
 
     const grid = $("#rashiGrid");
     grid.innerHTML = "";
@@ -510,14 +523,21 @@
       b.setAttribute("aria-pressed", i === selectedRashi ? "true" : "false");
       const sym = el("span", "sym", r.sym);
       sym.setAttribute("aria-hidden", "true");
-      b.append(sym, el("b", "", r.name));
+      b.append(sym, el("b", "", isEn() ? (r.shortEn || r.nameEn) : r.name));
       b.addEventListener("click", () => { selectedRashi = i; renderRashi(); });
       grid.append(b);
     });
 
     const r = RASHIS[selectedRashi];
-    const pick = (arr) => arr[hashInt(seed + "|" + selectedRashi + "|" + arr.length) % arr.length];
-    const fill = (t) => t.replace(/\{rashi\}/g, r.name).replace(/\{grah\}/g, r.grah).replace(/\{tatva\}/g, r.tatva);
+    const H = (isEn() && window.KASP.HORO_EN) ? window.KASP.HORO_EN : HORO;
+    const pickPair = (hiArr, locArr) => {
+      const idx = hashInt(seed + "|" + selectedRashi + "|" + hiArr.length) % hiArr.length;
+      return (isEn() && locArr) ? locArr[idx] : hiArr[idx];
+    };
+    const rashiToken = isEn() ? (RASHI_WESTERN[selectedRashi] || r.nameEn) : r.name;
+    const grahToken = isEn() ? r.grahEn : r.grah;
+    const tatvaToken = isEn() ? r.tatvaEn : r.tatva;
+    const fill = (txt) => txt.replace(/\{rashi\}/g, rashiToken).replace(/\{grah\}/g, grahToken).replace(/\{tatva\}/g, tatvaToken);
     const luckyNum = (hashInt(seed + "|" + selectedRashi + "|num") % 9) + 1;
 
     const detail = $("#rashiDetail");
@@ -526,21 +546,24 @@
     const big = el("span", "big-sym", r.sym);
     big.setAttribute("aria-hidden", "true");
     const h = el("div");
-    h.append(el("h3", "display", r.name + " राशि"), el("p", "", "स्वामी ग्रह: " + r.grah + " · तत्व: " + r.tatva));
+    h.append(
+      el("h3", "display", isEn() ? r.nameEn : r.name + " राशि"),
+      el("p", "", t("lordLabel") + (isEn() ? r.grahEn : r.grah) + " · " + t("tatvaLabel") + (isEn() ? r.tatvaEn : r.tatva))
+    );
     head.append(big, h);
     detail.append(head);
-    detail.append(el("p", "rashi-main", fill(pick(HORO.open))));
+    detail.append(el("p", "rashi-main", fill(pickPair(HORO.open, H.open))));
 
     const cols = el("div", "rashi-cols");
-    [["कार्य और धन", HORO.karya], ["संबंध और परिवार", HORO.sambandh], ["स्वास्थ्य और मन", HORO.swasthya], ["सावधानी", HORO.savdhani]].forEach(([label, arr]) => {
+    [[t("colKarya"), HORO.karya, H.karya], [t("colSambandh"), HORO.sambandh, H.sambandh], [t("colSwasthya"), HORO.swasthya, H.swasthya], [t("colSavdhani"), HORO.savdhani, H.savdhani]].forEach(([label, hiArr, locArr]) => {
       const box = el("div", "rashi-col");
-      box.append(el("b", "", label), el("span", "", fill(pick(arr))));
+      box.append(el("b", "", label), el("span", "", fill(pickPair(hiArr, locArr))));
       cols.append(box);
     });
     detail.append(cols);
 
     const lucky = el("div", "rashi-lucky");
-    [["शुभ अंक", String(luckyNum)], ["शुभ रंग", pick(HORO.rang)], ["शुभ समय", pick(HORO.samay)]].forEach(([k, v]) => {
+    [[t("luckyNum"), String(luckyNum)], [t("luckyColor"), pickPair(HORO.rang, H.rang)], [t("luckyTime"), pickPair(HORO.samay, H.samay)]].forEach(([k, v]) => {
       const chip = el("span");
       chip.append(document.createTextNode(k + ": "), el("b", "", v));
       lucky.append(chip);
@@ -548,11 +571,11 @@
     detail.append(lucky);
 
     const upay = el("div", "rashi-upay");
-    upay.append(el("b", "", "आज का उपाय · "), document.createTextNode(fill(pick(HORO.upay))));
+    upay.append(el("b", "", t("rashiUpay")), document.createTextNode(fill(pickPair(HORO.upay, H.upay))));
     detail.append(upay);
 
     const cta = el("div", "rashi-cta");
-    const btn = el("button", "btn btn-gold", "अपनी कुंडली का गहरा विश्लेषण बुक करें");
+    const btn = el("button", "btn btn-gold", t("rashiCta"));
     btn.type = "button";
     btn.addEventListener("click", () => openBooking(0));
     cta.append(btn);
@@ -571,14 +594,25 @@
     return sum;
   }
   function numBox(title, num, sublabel) {
-    const info = NUM_MEANING[num] || NUM_MEANING[digitSum(num, false)];
+    const table = (isEn() && window.KASP.NUM_MEANING_EN) ? window.KASP.NUM_MEANING_EN : NUM_MEANING;
+    const info = table[num] || table[digitSum(num, false)] || NUM_MEANING[num];
     const box = el("div", "num-box");
     box.append(el("div", "n-circle", String(num)), el("h3", "", title), el("p", "grah", sublabel + " · " + info.grah));
     const desc = el("p", "", info.text + " ");
-    desc.append(el("b", "", "शक्ति: "), document.createTextNode(info.shakti + " "));
-    desc.append(el("b", "", "सावधानी: "), document.createTextNode(info.savdhani));
+    desc.append(el("b", "", t("shaktiLabel")), document.createTextNode(info.shakti + " "));
+    desc.append(el("b", "", t("savdhaniLabel")), document.createTextNode(info.savdhani));
     box.append(desc);
     return box;
+  }
+  function paintNumResult(scroll) {
+    if (!lastNumCalc) return;
+    const { mulank, bhagyank } = lastNumCalc;
+    const res = $("#numResult");
+    res.innerHTML = "";
+    res.append(numBox(t("mMulankTitle"), mulank, t("mNature")), numBox(t("mBhagyaTitle"), bhagyank, t("mPath")));
+    res.classList.add("show");
+    $("#numCta").classList.add("show");
+    if (scroll) res.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
   function initMulank() {
     $("#numForm").addEventListener("submit", (e) => {
@@ -590,14 +624,8 @@
       const [y, m, d] = val.split("-").map(Number);
       const date = new Date(y, m - 1, d);
       if (date > new Date() || y < 1900) { field.classList.add("invalid"); return; }
-      const mulank = digitSum(d, false) || 1;
-      const bhagyank = digitSum(val, true) || 1;
-      const res = $("#numResult");
-      res.innerHTML = "";
-      res.append(numBox("मूलांक (जन्म दिनांक)", mulank, "आपका स्वभाव"), numBox("भाग्यांक (पूर्ण जन्म तिथि)", bhagyank, "आपका जीवन मार्ग"));
-      res.classList.add("show");
-      $("#numCta").classList.add("show");
-      res.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      lastNumCalc = { mulank: digitSum(d, false) || 1, bhagyank: digitSum(val, true) || 1 };
+      paintNumResult(true);
     });
     $("#inNumDob").addEventListener("input", () => $("#f-numdob").classList.remove("invalid"));
   }
@@ -609,7 +637,7 @@
     const tabs = $("#tabs");
     tabs.innerHTML = "";
     DHARA.forEach((d, i) => {
-      const b = el("button", "tab" + (i === selectedTab ? " active" : ""), d.name);
+      const b = el("button", "tab" + (i === selectedTab ? " active" : ""), isEn() && d.nameEn ? d.nameEn : d.name);
       b.type = "button";
       b.setAttribute("role", "tab");
       b.setAttribute("aria-selected", i === selectedTab ? "true" : "false");
@@ -619,8 +647,12 @@
     const d = DHARA[selectedTab];
     const panel = $("#tabPanel");
     panel.innerHTML = "";
-    panel.append(el("h3", "display", d.name), el("p", "shloka", "“" + d.shloka + "”"), el("p", "", d.text));
-    const btn = el("button", "btn btn-gold", "इस विषय पर परामर्श बुक करें");
+    const name = isEn() && d.nameEn ? d.nameEn : d.name;
+    const text = isEn() && d.textEn ? d.textEn : d.text;
+    panel.append(el("h3", "display", name), el("p", "shloka", "“" + d.shloka + "”"));
+    if (isEn() && d.roman) panel.append(el("p", "fine-note", d.roman));
+    panel.append(el("p", "", text));
+    const btn = el("button", "btn btn-gold", t("dharaBookBtn"));
     btn.type = "button";
     btn.style.marginTop = "16px";
     btn.addEventListener("click", () => openBooking(null));
@@ -645,7 +677,7 @@
       $("#japaCount").textContent = String(inMala === 0 && count > 0 ? 108 : inMala);
       $("#japaMala").textContent = String(Math.floor(count / 108));
       if (celebrate && count > 0 && inMala === 0) {
-        $("#japaDone").textContent = "🌸 " + Math.floor(count / 108) + " माला पूर्ण! माँ काली की कृपा आपके साथ रहे।";
+        $("#japaDone").textContent = t("japaMalaComplete").replace("{n}", String(Math.floor(count / 108)));
       } else if (!count) {
         $("#japaDone").textContent = "";
       }
@@ -654,14 +686,14 @@
       count += 1;
       try { localStorage.setItem(key, String(count)); } catch (e) {}
       paint(true);
-      if (count % 108 === 0) showToast("🌸 एक माला पूर्ण — " + Math.floor(count / 108) + " माला!");
+      if (count % 108 === 0) showToast(t("japaToastMala").replace("{n}", String(Math.floor(count / 108))));
     });
     $("#japaReset").addEventListener("click", () => {
       count = 0;
       try { localStorage.removeItem(key); } catch (e) {}
       paint(false);
-      $("#japaDone").textContent = "गिनती फिर से शुरू हो गई।";
-      showToast("मंत्र जप फिर से शुरू");
+      $("#japaDone").textContent = t("japaResetDone");
+      showToast(t("japaToastReset"));
     });
     paint(false);
   }
@@ -699,7 +731,7 @@
       b.type = "button";
       b.setAttribute("aria-pressed", i === selectedDateIdx ? "true" : "false");
       b.append(el("span", "", ddmmyyyy(d)));
-      b.append(el("small", "", booked.length + " booked"));
+      b.append(el("small", "", booked.length + " " + t("bkBooked")));
       b.addEventListener("click", () => {
         selectedDateIdx = i;
         selectedSlot = "";
@@ -715,14 +747,15 @@
   function renderSlots() {
     const d = daysFromNow(selectedDateIdx + 1);
     const booked = bookedForDay(selectedDateIdx);
-    $("#slotDateLabel").textContent = prettyDate(d) + " · " + C.consultationHours;
+    $("#slotDateLabel").textContent = prettyDate(d) + " · " + (isEn() ? "10 AM – 12 PM, 5 – 8 PM" : C.consultationHours);
     const grid = $("#slotGrid");
     grid.innerHTML = "";
-    let lastGroup = "", wrap = null;
+    let lastGroup = "", lastGroupEn = "", wrap = null;
     SLOTS.forEach((s) => {
       if (s.group !== lastGroup) {
         lastGroup = s.group;
-        grid.append(el("p", "slot-group-label", s.group));
+        lastGroupEn = s.groupEn || s.group;
+        grid.append(el("p", "slot-group-label", isEn() ? lastGroupEn : lastGroup));
         wrap = el("div", "slot-grid");
         grid.append(wrap);
       }
@@ -731,8 +764,8 @@
       b.type = "button";
       b.disabled = isBooked;
       b.setAttribute("aria-pressed", selectedSlot === s.t ? "true" : "false");
-      b.append(document.createTextNode(s.label));
-      if (isBooked) b.append(el("small", "", "Already Booked"));
+      b.append(document.createTextNode(isEn() && s.labelEn ? s.labelEn : s.label));
+      if (isBooked) b.append(el("small", "", t("alreadyBooked")));
       b.addEventListener("click", () => {
         selectedSlot = s.t;
         $("#f-slot").classList.remove("invalid");
@@ -741,7 +774,9 @@
       wrap.append(b);
     });
     const avail = SLOTS.length - booked.length;
-    $("#slotNote").innerHTML = "इस दिन <b>" + avail + " समय</b> उपलब्ध हैं · शेष Already Booked · अंतिम पुष्टि WhatsApp पर होगी।";
+    $("#slotNote").innerHTML = isEn()
+      ? ("<b>" + avail + " slots</b> available on this day · Remaining slots already booked · Final confirmation on WhatsApp.")
+      : ("इस दिन <b>" + avail + " समय</b> उपलब्ध हैं · शेष पहले से बुक · अंतिम पुष्टि WhatsApp पर होगी।");
   }
 
   function initPlaceAutocomplete() {
@@ -792,7 +827,7 @@
   function initServiceSelect() {
     const sel = $("#inService");
     SERVICES.forEach((s, i) => {
-      const opt = el("option", "", s.icon + "  " + s.name + " — " + inr(s.price));
+      const opt = el("option", "", s.icon + "  " + svcDispName(s) + " — " + inr(s.price));
       opt.value = String(i);
       sel.append(opt);
     });
@@ -888,6 +923,7 @@
     if (data.problem) lines.push("समस्या: " + data.problem.slice(0, 320));
     if (upiReady) lines.push("UPI दक्षिणा: " + inr(data.service.price) + " → " + C.UPI.id);
     if (PLATFORM !== "Direct") lines.push("स्रोत: " + PLATFORM);
+    if (isEn()) lines.push("भाषा: English");
     lines.push("", "कृपया इस booking की पुष्टि और दक्षिणा की जानकारी भेजें।");
     return lines.join("\n");
   }
@@ -900,8 +936,8 @@
     renderSlots();
     $$("[data-upi-id]").forEach((n) => { n.textContent = C.UPI.id; });
     renderUpi("#upiFormBox", "#upiFormBtn", "#upiFormQr", "#upiFormAmount", SERVICES[selectedService], null);
-    $("#copyUpiForm").addEventListener("click", () => copyText(C.UPI.id, "✓ UPI ID copy हो गया।"));
-    $("#copyUpiSummary").addEventListener("click", () => copyText(C.UPI.id, "✓ UPI ID copy हो गया।"));
+    $("#copyUpiForm").addEventListener("click", () => copyText(C.UPI.id, t("toastUpiCopied")));
+    $("#copyUpiSummary").addEventListener("click", () => copyText(C.UPI.id, t("toastUpiCopied")));
     const bindQrToggle = (btnSel, boxSel, qrSel) => {
       const btn = $(btnSel), box = $(boxSel), qr = $(qrSel);
       let timerEl = box.querySelector(".upi-qr-timer");
@@ -917,7 +953,7 @@
         const uri = box.dataset.qrUri || upiUri(SERVICES[selectedService], null);
         try { qr.innerHTML = window.KASP.makeQrSvg ? window.KASP.makeQrSvg(uri, 184) : ""; }
         catch (e) { qr.innerHTML = ""; }
-        if (!qr.innerHTML) { showToast("QR नहीं बन पाया — पुनः प्रयास करें।"); return; }
+        if (!qr.innerHTML) { showToast(t("qrFail")); return; }
 
         box.classList.remove("qr-expired");
         box.classList.add("qr-open");
@@ -925,10 +961,12 @@
         timerEl.hidden = false;
         let left = 120;
         const paint = () => {
-          timerEl.innerHTML = "⏱ QR <b>" + left + " सेकंड</b> में expire होगा · इसे 2 मिनट के भीतर scan करें";
+          timerEl.innerHTML = isEn()
+            ? ("⏱ QR expires in <b>" + left + "s</b> · please scan within 2 minutes")
+            : ("⏱ QR <b>" + left + " सेकंड</b> में expire होगा · इसे 2 मिनट के भीतर scan करें");
         };
         paint();
-        btn.textContent = "QR दोबारा Generate करें";
+        btn.textContent = t("qrAgain");
         btn.setAttribute("aria-expanded", "true");
 
         const id = setInterval(() => {
@@ -940,8 +978,8 @@
             box.classList.add("qr-expired");
             qr.innerHTML = "";
             timerEl.classList.add("expired");
-            timerEl.textContent = "❌ QR Expire हो गया — नई QR बनाने के लिए नीचे दबाइए";
-            btn.textContent = "नया QR Generate करें";
+            timerEl.textContent = t("qrExpired");
+            btn.textContent = t("qrNew");
             btn.setAttribute("aria-expanded", "false");
             return;
           }
@@ -954,7 +992,11 @@
     bindQrToggle("#qrToggleSummary", "#upiSummaryBox", "#upiSummaryQr");
 
     ["#inName", "#inPhone", "#inEmail", "#inDob", "#inService"].forEach((sel) => {
-      if ($(sel)) $(sel).addEventListener("input", () => $(sel).closest(".field").classList.remove("invalid"));
+      if ($(sel)) $(sel).addEventListener("input", () => {
+        const wrap = $(sel).closest(".field");
+        if (wrap) wrap.classList.remove("invalid");
+        else if (sel === "#inService") { const fs = $("#f-service"); if (fs) fs.classList.remove("invalid"); }
+      });
     });
 
     form.addEventListener("submit", (e) => {
@@ -977,7 +1019,7 @@
       if (!dob || new Date(dob + "T12:00:00") > new Date()) bad("#inDob");
       if (!selectedSlot) bad("#f-slot");
       if (!ok) {
-        showToast("कृपया चिह्नित (*) विवरण सही भरें।");
+        showToast(t("toastInvalidFields"));
         const first = $(".field.invalid", form);
         if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
         return;
@@ -1015,7 +1057,7 @@
       const prevBox0 = $("#payShotPreview");
       prevBox0.hidden = true;
       prevBox0.innerHTML = "";
-      $("#summaryRef").textContent = "संदर्भ नंबर: " + ref;
+      $("#summaryRef").textContent = t("refPrefix") + ref;
       $("#summaryText").textContent = bookingMessage;
       $("#payAmount").textContent = inr(service.price);
       renderUpi("#upiSummaryBox", "#upiSummaryBtn", "#upiSummaryQr", "#upiSummaryAmount", service, ref);
@@ -1024,11 +1066,11 @@
       form.hidden = true;
       summary.classList.add("show");
       summary.scrollIntoView({ behavior: "smooth", block: "start" });
-      showToast("✓ विवरण तैयार है — अब WhatsApp पर भेजिए।");
+      showToast(t("toastBookingReady"));
     });
 
     $("#copyBtn").addEventListener("click", () => {
-      copyText(bookingMessage, "✓ विवरण copy हो गया — अब WhatsApp पर paste करके भेजिए।");
+      copyText(bookingMessage, t("toastBookingCopied"));
     });
 
     $("#shareBtn").addEventListener("click", async () => {
@@ -1063,9 +1105,9 @@
         const img = el("img");
         img.src = shotPreviewUrl;
         img.alt = "Payment screenshot";
-        box.append(img, el("span", "", "✓ Screenshot चुन लिया गया (" + Math.max(1, Math.round(file.size / 1024)) + " KB)"));
+        box.append(img, el("span", "", t("shotSelected") + " (" + Math.max(1, Math.round(file.size / 1024)) + " KB)"));
       } catch (e) {
-        box.textContent = "✓ Screenshot चुन लिया गया";
+        box.textContent = t("shotSelected");
       }
     });
 
@@ -1132,7 +1174,7 @@
     $("#payDeclare").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (payUploading) return;
-      if (!lastBooking) { showToast("पहले booking विवरण तैयार करें।"); return; }
+      if (!lastBooking) { showToast(t("firstBooking")); return; }
       const note = $("#payDeclareNote");
       const payBtn = $("#paySubmitBtn");
       const openLink = $("#payWaOpenLink");
@@ -1143,23 +1185,23 @@
       $("#f-utr").classList.toggle("invalid", !utrOk);
       $("#f-payShot").classList.toggle("invalid", !fileOk);
       if (!utrOk || !fileOk) {
-        note.textContent = "कृपया UTR नंबर और payment का screenshot दोनों ज़रूर भरें/चुनें।";
+        note.textContent = t("utrReqNote");
         note.hidden = false;
         (!utrOk ? $("#inUtr") : $("#inPayShot")).focus();
-        showToast("⚠ UTR और payment screenshot दोनों ज़रूरी हैं।");
+        showToast(t("utrReqToast"));
         return;
       }
       if (file.size > 20 * 1024 * 1024) {
         $("#f-payShot").classList.add("invalid");
-        note.textContent = "Screenshot 20 MB से छोटा रखें — कृपया normal screenshot चुनें।";
+        note.textContent = t("shotSizeNote");
         note.hidden = false;
         return;
       }
 
       payUploading = true;
       const btnLabel = payBtn ? payBtn.textContent : "";
-      if (payBtn) { payBtn.disabled = true; payBtn.textContent = "Screenshot upload हो रहा है… कृपया रुकें"; }
-      note.textContent = "Screenshot पीठ के Google Drive पर upload हो रहा है, कृपया 5–10 सेकंड प्रतीक्षा करें…";
+      if (payBtn) { payBtn.disabled = true; payBtn.textContent = t("uploadingBtn"); }
+      note.textContent = t("uploadingNote");
       note.hidden = false;
 
       const payload = await fileToUploadPayload(file);
@@ -1182,9 +1224,11 @@
           screenshot: up.url, paymentType: "Consultancy Dakshina"
         });
         if (openLink) { openLink.href = waUrl; openLink.hidden = false; }
-        note.textContent = "✓ Screenshot Google Drive और Sheet में save हो गया। अब पीठ के नंबर (+91 " + testWa.slice(-10) + ") की WhatsApp chat खुल रही है — बस Send दबाइए। (WhatsApp खुद न खुले तो नीचे दिया बटन दबाइए।)";
+        note.textContent = isEn()
+          ? ("✓ Screenshot saved to Google Drive and Sheet. Opening WhatsApp chat with the Peeth's number (+91 " + testWa.slice(-10) + ") — just tap Send. If WhatsApp doesn't open, tap the button below.")
+          : ("✓ Screenshot Google Drive और Sheet में save हो गया। अब पीठ के नंबर (+91 " + testWa.slice(-10) + ") की WhatsApp chat खुल रही है — बस Send दबाइए। (WhatsApp खुद न खुले तो नीचे दिया बटन दबाइए।)");
         note.hidden = false;
-        showToast("✓ पीठ के WhatsApp नंबर पर खुल रहा है — बस Send दबाइए।");
+        showToast(t("toastWaOpening"));
         window.location.href = waUrl;
         return;
       }
@@ -1198,9 +1242,11 @@
         screenshot: "Manual WhatsApp attach", paymentType: "Consultancy Dakshina"
       });
       if (openLink) { openLink.href = waUrl; openLink.hidden = false; }
-      note.textContent = "WhatsApp पीठ के नंबर (+91 " + testWa.slice(-10) + ") की chat खुल रही है — UTR लगा हुआ है, कृपया screenshot भी चैट में attach करके Send दबाइए।";
+      note.textContent = isEn()
+        ? ("Opening WhatsApp chat with the Peeth's number (+91 " + testWa.slice(-10) + ") — UTR is attached; please also attach the screenshot in the chat and tap Send.")
+        : ("WhatsApp पीठ के नंबर (+91 " + testWa.slice(-10) + ") की chat खुल रही है — UTR लगा हुआ है, कृपया screenshot भी चैट में attach करके Send दबाइए।");
       note.hidden = false;
-      showToast("✓ सीधे पीठ के WhatsApp नंबर की chat खुल रही है।");
+      showToast(t("toastDirectWa"));
       window.location.href = waUrl;
     });
 
@@ -1294,17 +1340,21 @@
       const local = loadLocal().filter((r) => r && r.approved);
       const items = local.concat(REVIEWS).slice(0, 12);
       list.innerHTML = "";
-      if (!items.length) { list.innerHTML = '<p class="review-empty">अभी अनुभव जोड़े जा रहे हैं।</p>'; return; }
+      if (!items.length) { list.innerHTML = '<p class="review-empty">' + t("reviewEmpty") + '</p>'; return; }
       items.forEach((r) => {
         const card = document.createElement("article");
         card.className = "review-card";
-        card.innerHTML = '<div class="review-stars" aria-label="' + Number(r.rating || 5) + ' में से 5 स्टार">' + stars(r.rating) + '</div>'
-          + '<p class="review-text">' + escapeHtml(r.text) + '</p>'
-          + '<div class="review-meta"><b>' + escapeHtml(r.name) + '</b><span>· ' + escapeHtml(r.place || "भारत") + '</span>'
+        const rText = (isEn() && r.textEn) ? r.textEn : r.text;
+        const rPlace = (isEn() && r.placeEn) ? r.placeEn : (r.place || t("india"));
+        const rName = (isEn() && r.nameEn) ? r.nameEn : r.name;
+        card.innerHTML = '<div class="review-stars" aria-label="' + Number(r.rating || 5) + (isEn() ? ' out of 5 stars">' : ' में से 5 स्टार">') + stars(r.rating) + '</div>'
+          + '<p class="review-text">' + escapeHtml(rText) + '</p>'
+          + '<div class="review-meta"><b>' + escapeHtml(rName) + '</b><span>· ' + escapeHtml(rPlace) + '</span>'
           + (r.verified ? '<span class="review-badge">✓ Verified</span>' : '') + '</div>';
         list.append(card);
       });
     }
+    refreshReviewsFn = render;
 
     $$(".star-btn", form).forEach((b) => {
       b.addEventListener("click", () => { selectedRating = Number(b.dataset.star || 0); paintStars(); b.closest(".field").classList.remove("invalid"); });
@@ -1384,20 +1434,20 @@
       if (email && !validEmail(email)) bad("#f-remail");
       if (!selectedRating) bad("#f-rrating");
       if (text.length < 10 || text.length > 500) bad("#f-rmsg");
-      if (!ok) { showToast("कृपया सही नाम, 10 अंकों का मोबाइल नंबर, rating और अनुभव भरें।"); return; }
+      if (!ok) { showToast(t("revToastInvalid")); return; }
 
       const submitBtn = form.querySelector('button[type="submit"]');
       const oldBtnText = submitBtn ? submitBtn.textContent : "";
       let domainCheck = "not-given";
 
       if (email) {
-        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Email verify हो रहा है…"; }
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = t("revVerifying"); }
         const domain = email.split("@")[1] || "";
         const domainOk = await domainHasMail(domain);
         if (domainOk === false) {
           if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = oldBtnText; }
           bad("#f-remail");
-          showToast("यह email domain सही नहीं लग रहा — सही email डालें या खाली छोड़ दें।");
+          showToast(t("revBadDomain"));
           return;
         }
         domainCheck = domainOk === true ? "mx-ok" : "unknown";
@@ -1431,7 +1481,7 @@
       if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = oldBtnText; }
       form.hidden = true;
       $("#reviewDone").hidden = false;
-      showToast("✓ अनुभव दर्ज हो गया — पीठ की जाँच के बाद दिखाया जाएगा।");
+      showToast(t("revToastDone"));
     });
 
     $("#reviewAgain").addEventListener("click", () => {
@@ -1458,9 +1508,17 @@
     const eventEndMs = new Date((cfg.eventEndDate || "2027-01-13") + "T23:59:59+05:30").getTime();
     let doneVisible = false;
 
-    if (cfg.name) $("#shivirHeading").textContent = cfg.name + " — साधना शिविर";
-    if (cfg.intro) $("#shivirIntro").textContent = cfg.intro;
-    if (cfg.eventDateText) $("#shDateView").value = cfg.eventDateText;
+    const SE = window.KASP.SHIVIR_EN || {};
+    function paintShivirStatic() {
+      $("#shivirHeading").textContent = isEn() ? (SE.heading || "Ganpati Sadhana — Spiritual Camp") : t("shHeadingDisplay");
+      $("#shivirIntro").textContent = isEn() ? (SE.intro || "") : t("shIntroDisplay");
+      $("#shDateView").value = isEn() ? (SE.eventDateText || t("shDateViewDisplay")) : t("shDateViewDisplay");
+      const upiBtn = $("#shivirUpiBtn");
+      if (upiBtn) upiBtn.textContent = t("payWithUpi") + " " + inr(fee);
+      refresh();
+    }
+    refreshShivirStaticFn = paintShivirStatic;
+
     $("#shDate").value = cfg.defaultDate || "2027-01-11";
     $("#shBatch").value = cfg.batchText || "पूरे 3 दिन (11–13 जनवरी 2027)";
     $("#shFee").value = String(fee);
@@ -1468,14 +1526,13 @@
     const upiBtn = $("#shivirUpiBtn");
     if (upiBtn && upiReady) {
       upiBtn.href = upiUri({ name: (cfg.name || "Shivir") + " Dakshina", price: fee }, null);
-      upiBtn.textContent = "Pay with UPI " + inr(fee);
     }
 
     function regState(nowMs) {
-      if (nowMs < regStartMs) return { state: "before", open: false, label: "⏳ पंजीकरण 2 जनवरी 2027 से शुरू होगी।" };
-      if (nowMs <= regEndMs) return { state: "open", open: true, label: "🟢 पंजीकरण चालू है — केवल 10 जनवरी सुबह 10:00 बजे तक" };
-      if (nowMs <= eventEndMs) return { state: "closed_reg", open: false, label: "🔴 पंजीकरण बंद हो गई है — 10 जनवरी सुबह 10:00 बजे की समय-सीमा समाप्त हो गई है।" };
-      return { state: "over", open: false, label: "🔴 Ganpati Sadhna शिविर (11–13 जनवरी) का आयोजन समाप्त हो गया है।" };
+      if (nowMs < regStartMs) return { state: "before", open: false, label: t("shStatusBefore") };
+      if (nowMs <= regEndMs) return { state: "open", open: true, label: t("shStatusOpen") };
+      if (nowMs <= eventEndMs) return { state: "closed_reg", open: false, label: t("shStatusClosed") };
+      return { state: "over", open: false, label: t("shStatusOver") };
     }
 
     function countdownText(diffMs) {
@@ -1484,7 +1541,7 @@
       const h = Math.floor((totalSec % 86400) / 3600);
       const m = Math.floor((totalSec % 3600) / 60);
       const s = totalSec % 60;
-      return "रजिस्ट्रेशन बंद होने में: " + d + " दिन " + h + " घंटे " + m + " मिनट " + s + " सेकंड";
+      return t("shCountdown") + (isEn() ? (d + "d " + h + "h " + m + "m " + s + "s") : (d + " दिन " + h + " घंटे " + m + " मिनट " + s + " सेकंड"));
     }
 
     function refresh() {
@@ -1514,7 +1571,7 @@
       e.preventDefault();
       if (!regState(Date.now()).open) {
         refresh();
-        showToast("⚠ समय-सीमा (10 जनवरी सुबह 10 बजे) पूरी हो चुकी है — पंजीकरण बंद है।");
+        showToast(t("shToastOver"));
         return;
       }
       const name = $("#shName").value.trim();
@@ -1531,7 +1588,7 @@
       if (name.length < 2) bad("#f-shName");
       if (!/^[6-9]\d{9}$/.test(phone)) bad("#f-shPhone");
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.includes("..")) bad("#f-shEmail");
-      if (!ok) { showToast("कृपया चिह्नित (*) विवरण सही भरें — पंजीकरण रसीद Email पर भेजी जाएगी।"); return; }
+      if (!ok) { showToast(t("shToastInvalid")); return; }
 
       const ref = "SHV-" + makeRef().slice(5);
       const shivir = (cfg.name || "Ganpati Sadhna");
@@ -1565,7 +1622,7 @@
       doneVisible = true;
       refresh();
       done.scrollIntoView({ behavior: "smooth", block: "center" });
-      showToast("✓ Ganpati Sadhna पंजीकरण दर्ज हो गया — WhatsApp पर भेजकर पुष्टि करें।");
+      showToast(t("shToastDone"));
     });
 
     $("#shivirAgain").addEventListener("click", () => {
@@ -1573,12 +1630,13 @@
       $("#shDate").value = cfg.defaultDate || "2027-01-11";
       $("#shBatch").value = cfg.batchText || "पूरे 3 दिन (11–13 जनवरी 2027)";
       $("#shFee").value = String(fee);
-      if (cfg.eventDateText) $("#shDateView").value = cfg.eventDateText;
       $$(".field.invalid", form).forEach((f) => f.classList.remove("invalid"));
       doneVisible = false;
+      paintShivirStatic();
       refresh();
       if (!form.hidden) $("#shName").focus();
     });
+    paintShivirStatic();
   }
 
   /* ========================================================================
@@ -1652,6 +1710,38 @@
     if ($(".site-header")) ro.observe($(".site-header"));
     if ($("#stickyBar")) ro.observe($("#stickyBar"));
   }
+
+  /* Language switch — re-render dynamic lists only; preserve form inputs & japa count */
+  window.addEventListener("kasp:lang", () => {
+    renderServices();
+    renderRashi();
+    renderTabs();
+    renderDates();
+    renderSlots();
+    const sel = $("#inService");
+    if (sel) {
+      const cur = sel.value || String(selectedService);
+      sel.innerHTML = "";
+      SERVICES.forEach((s, i) => {
+        const opt = el("option", "", s.icon + "  " + svcDispName(s) + " — " + inr(s.price));
+        opt.value = String(i);
+        sel.append(opt);
+      });
+      sel.value = cur;
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    if (activeTopic && TOPIC_BY_KEY[activeTopic]) {
+      const tp = $("#topicPage");
+      const y = tp ? tp.scrollTop : 0;
+      renderTopic(TOPIC_BY_KEY[activeTopic]);
+      if (tp) tp.scrollTop = y;
+    }
+    $$("[data-view-title]").forEach((n) => { n.textContent = currentView === "home" ? "" : t("view_" + currentView); });
+    if (lastNumCalc) paintNumResult(false);
+    if (refreshReviewsFn) refreshReviewsFn();
+    if (refreshShivirStaticFn) refreshShivirStaticFn();
+    if (lastBooking && $("#summaryRef")) $("#summaryRef").textContent = t("refPrefix") + lastBooking.ref;
+  });
 
   renderServices();
   renderRashi();

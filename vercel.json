@@ -9,8 +9,19 @@
     }
   ],
   "rewrites": [
+    { "source": "/en", "destination": "/index.html" },
+    { "source": "/en/", "destination": "/index.html" },
+    { "source": "/en/index.html", "destination": "/index.html" },
+    { "source": "/en/panchang.html", "destination": "/panchang.html" },
+    { "source": "/en/upay.html", "destination": "/upay.html" },
+    { "source": "/en/vichar.html", "destination": "/vichar.html" },
+    { "source": "/en/dosh-rajyog.html", "destination": "/dosh-rajyog.html" },
+    { "source": "/en/man-samasya.html", "destination": "/man-samasya.html" },
+    { "source": "/en/mantra-jap.html", "destination": "/mantra-jap.html" },
     { "source": "/vmember", "destination": "/vmember.html" },
     { "source": "/vmember/", "destination": "/vmember.html" },
-    { "source": "/vmember/:code", "destination": "/vmember.html" }
+    { "source": "/vmember/:code", "destination": "/vmember.html" },
+    { "source": "/meet", "destination": "/meet.html" },
+    { "source": "/meet/", "destination": "/meet.html" }
   ]
 }

@@ -4,13 +4,20 @@
   var $ = function (id) { return document.getElementById(id); };
 
   var SERVICES = [
-    { icon: "☸", bg: "linear-gradient(145deg,#ff9a3c,#e65100)", name: "कुंडली विश्लेषण", fee: "₹1300", line: "ग्रह, दशा और दोष से राजयोग का मार्ग" },
-    { icon: "🔱", bg: "linear-gradient(145deg,#9b59d0,#5e1a8a)", name: "तंत्र परामर्श", fee: "₹1700", line: "माँ काली साधना व तंत्र उपाय का मार्गदर्शन" },
-    { icon: "🪔", bg: "linear-gradient(145deg,#ff6fa5,#c2185b)", name: "Spiritual Counselling", fee: "₹2100", line: "मानसिक तनाव व जीवन उलझन में शांति का मार्ग" },
-    { icon: "☸🔱", bg: "linear-gradient(145deg,#42a5f5,#0d47a1)", name: "तंत्र + कुंडली", fee: "₹2300", line: "कुंडली देखकर तंत्र उपाय सहित पूरा मार्ग" },
-    { icon: "👁", bg: "linear-gradient(145deg,#283593,#0a1030)", name: "Paranormal परामर्श", fee: "₹2700", line: "अज्ञात भय व नकारात्मक ऊर्जा पर परामर्श" },
-    { icon: "🪷", bg: "linear-gradient(145deg,#43c465,#146b32)", name: "आध्यात्मिक परामर्श", fee: "₹501", line: "साधना व आध्यात्मिक प्रश्नों का सरल मार्ग" }
+    { icon: "☸", bg: "linear-gradient(145deg,#ff9a3c,#e65100)", nameHi: "कुंडली विश्लेषण", nameEn: "Kundali Analysis", fee: "₹1300", line: "ग्रह, दशा और दोष से राजयोग का मार्ग", lineEn: "Path to rajyog through planets, dashas and dosh analysis" },
+    { icon: "🔱", bg: "linear-gradient(145deg,#9b59d0,#5e1a8a)", nameHi: "तंत्र परामर्श", nameEn: "Tantra Consultation", fee: "₹1700", line: "माँ काली साधना व तंत्र उपाय का मार्गदर्शन", lineEn: "Guidance on Maa Kali sadhana and tantric remedies" },
+    { icon: "🪔", bg: "linear-gradient(145deg,#ff6fa5,#c2185b)", nameHi: "मानसिक शांति परामर्श", nameEn: "Spiritual Counselling", fee: "₹2100", line: "मानसिक तनाव व जीवन उलझन में शांति का मार्ग", lineEn: "A path to peace amid mental stress and life conflicts" },
+    { icon: "☸🔱", bg: "linear-gradient(145deg,#42a5f5,#0d47a1)", nameHi: "तंत्र + कुंडली", nameEn: "Tantra + Kundali", fee: "₹2300", line: "कुंडली देखकर तंत्र उपाय सहित पूरा मार्ग", lineEn: "Complete path with kundali study and tantric remedies" },
+    { icon: "👁", bg: "linear-gradient(145deg,#283593,#0a1030)", nameHi: "अदृश्य व परानॉर्मल परामर्श", nameEn: "Paranormal Consultation", fee: "₹2700", line: "अज्ञात भय व नकारात्मक ऊर्जा पर परामर्श", lineEn: "Consultation for unknown fears and negative energies" },
+    { icon: "🪷", bg: "linear-gradient(145deg,#43c465,#146b32)", nameHi: "आध्यात्मिक परामर्श", nameEn: "Basic Spiritual Guidance", fee: "₹501", line: "साधना व आध्यात्मिक प्रश्नों का सरल मार्ग", lineEn: "Simple answers to sadhana and spiritual questions" }
   ];
+
+  function isEn() {
+    return !!(window.KASP && window.KASP.i18n && window.KASP.i18n.lang === "en");
+  }
+  function t(key) {
+    return window.KASP && window.KASP.i18n ? window.KASP.i18n.t(key) : key;
+  }
 
   function el(tag, cls, html) {
     var e = document.createElement(tag);
@@ -46,11 +53,15 @@
   }
 
   function optHtml(s) {
+    var nm = isEn() ? s.nameEn : s.nameHi;
+    var ln = isEn() ? s.lineEn : s.line;
     return "<span class='bk-ico' style='background:" + s.bg + "'>" + s.icon + "</span>" +
-      "<span class='bk-opt-main'><span class='bk-opt-name'>" + s.name + "</span>" +
-      "<span class='bk-opt-line'>" + s.line + "</span></span>" +
+      "<span class='bk-opt-main'><span class='bk-opt-name'>" + nm + "</span>" +
+      "<span class='bk-opt-line'>" + ln + "</span></span>" +
       "<span class='bk-opt-fee'>" + s.fee + "</span>";
   }
+
+  var refreshDropdowns = [];
 
   function buildDropdown(sel, host) {
     var dd = el("div", "bk-dd");
@@ -80,11 +91,15 @@
       var cur = items[0];
       items.forEach(function (it, i) {
         var on = it.opt.value === sel.value;
-        if (list.children[i]) list.children[i].classList.toggle("bk-sel", on);
+        if (list.children[i]) {
+          list.children[i].classList.toggle("bk-sel", on);
+          list.children[i].innerHTML = optHtml(it.s);
+        }
         if (on) cur = it;
       });
       if (cur) btn.innerHTML = optHtml(cur.s) + "<span class='bk-chev'>▾</span>";
     }
+    refreshDropdowns.push(render);
     btn.addEventListener("click", function () {
       list.hidden = !list.hidden;
       btn.setAttribute("aria-expanded", String(!list.hidden));
@@ -126,21 +141,44 @@
     page.dataset.bkDone = "1";
 
     var wrap = el("div", "bk-wrap");
-    wrap.appendChild(el("div", "bk-head", "<div class='bk-om'>ॐ काली</div><div class='bk-title'>परामर्श Appointment</div><div class='bk-sub'>Kaali Astro Spiritual Sadhna Peeth</div>"));
+    var headEl = el("div", "bk-head", "<div class='bk-om'>ॐ काली</div><div class='bk-title'>" + t("bkTitle") + "</div><div class='bk-sub'>Kaali Astro Spiritual Sadhna Peeth</div>");
+    wrap.appendChild(headEl);
 
-    var s1 = section(1, "आपकी जानकारी"), s2 = section(2, "परामर्श चुनिए"),
-        s3 = section(3, "आपकी समस्या"), s4 = section(4, "तिथि चुनिए"),
-        s5 = section(5, "समय चुनिए"), s6 = section(6, "Payment — दक्षिणा", "bk-pay");
+    var s1 = section(1, t("bkS1")), s2 = section(2, t("bkS2")),
+        s3 = section(3, t("bkS3")), s4 = section(4, t("bkS4")),
+        s5 = section(5, t("bkS5")), s6 = section(6, t("bkS6"), "bk-pay");
+
+    function setSectionTitle(sec, num, text) {
+      var h = sec.querySelector("h3");
+      if (h) h.innerHTML = "<span class='bk-num'>" + num + "</span> " + text;
+    }
+
+    function applyLangLabels() {
+      headEl.querySelector(".bk-title").textContent = t("bkTitle");
+      setSectionTitle(s1, 1, t("bkS1"));
+      setSectionTitle(s2, 2, t("bkS2"));
+      setSectionTitle(s3, 3, t("bkS3"));
+      setSectionTitle(s4, 4, t("bkS4"));
+      setSectionTitle(s5, 5, t("bkS5"));
+      setSectionTitle(s6, 6, t("bkS6"));
+      setLabel("inName", t("inNameL"));
+      setLabel("inPhone", t("inPhoneL"));
+      setLabel("inDob", t("bkDobL"));
+      setLabel("inTob", t("inTobL"));
+      setLabel("inPlace", t("inPlaceL"));
+      setLabel("inProblem", t("bkProblemL"));
+      refreshDropdowns.forEach(function (fn) { fn(); });
+      var bkBtn = $("bookNowBtn");
+      if (bkBtn) bkBtn.textContent = t("bookNowBtn");
+    }
+
+    window.addEventListener("kasp:lang", applyLangLabels);
+    page._applyBkLang = applyLangLabels;
 
     ["inName", "inPhone", "inEmail", "inDob", "inTob", "inPlace"].forEach(function (id) {
       var w = wrapOf($(id));
       if (w) { w.style.display = ""; s1.appendChild(w); }
     });
-    setLabel("inName", "पूरा नाम *");
-    setLabel("inPhone", "WhatsApp नंबर *");
-    setLabel("inDob", "जन्म तिथि * (dd-mm-yyyy)");
-    setLabel("inTob", "जन्म समय");
-    setLabel("inPlace", "जन्म स्थान");
 
     var sel = $("inService");
     if (sel) {
@@ -153,7 +191,6 @@
 
     var pw = wrapOf($("inProblem"));
     if (pw) { pw.style.display = ""; s3.appendChild(pw); }
-    setLabel("inProblem", "अपनी समस्या लिखिए");
 
     var dg = $("dateRow") || $("dateGrid");
     if (dg) {
@@ -180,7 +217,7 @@
 
     var book = form.querySelector("button[type='submit'], .submit-btn") || $("bookNowBtn");
     if (book) {
-      book.textContent = "Book Now";
+      book.textContent = t("bookNowBtn");
       book.id = "bookNowBtn";
       wrap.appendChild(book);
     }
@@ -206,6 +243,7 @@
     }
 
     lockInit(page);
+    applyLangLabels();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

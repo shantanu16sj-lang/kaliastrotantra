@@ -1,68 +1,115 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://www.kalisadhnapeeth.com/</loc>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://www.kalisadhnapeeth.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kalisadhnapeeth.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kalisadhnapeeth.com/"/>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://www.kalisadhnapeeth.com/#parichay</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.kalisadhnapeeth.com/#seva</loc>
-    <changefreq>monthly</changefreq>
+    <loc>https://www.kalisadhnapeeth.com/en/</loc>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://www.kalisadhnapeeth.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kalisadhnapeeth.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kalisadhnapeeth.com/"/>
+    <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kalisadhnapeeth.com/#rashifal</loc>
+    <loc>https://www.kalisadhnapeeth.com/panchang.html</loc>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://www.kalisadhnapeeth.com/panchang.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kalisadhnapeeth.com/en/panchang.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kalisadhnapeeth.com/panchang.html"/>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.kalisadhnapeeth.com/en/panchang.html</loc>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://www.kalisadhnapeeth.com/panchang.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kalisadhnapeeth.com/en/panchang.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kalisadhnapeeth.com/panchang.html"/>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.kalisadhnapeeth.com/#mulank</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://www.kalisadhnapeeth.com/upay.html</loc>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://www.kalisadhnapeeth.com/upay.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kalisadhnapeeth.com/en/upay.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kalisadhnapeeth.com/upay.html"/>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.kalisadhnapeeth.com/#japa</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://www.kalisadhnapeeth.com/en/upay.html</loc>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://www.kalisadhnapeeth.com/upay.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kalisadhnapeeth.com/en/upay.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kalisadhnapeeth.com/upay.html"/>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.kalisadhnapeeth.com/#sadhna</loc>
-    <changefreq>monthly</changefreq>
+    <loc>https://www.kalisadhnapeeth.com/vichar.html</loc>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://www.kalisadhnapeeth.com/vichar.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kalisadhnapeeth.com/en/vichar.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kalisadhnapeeth.com/vichar.html"/>
+    <changefreq>daily</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.kalisadhnapeeth.com/en/vichar.html</loc>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://www.kalisadhnapeeth.com/vichar.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kalisadhnapeeth.com/en/vichar.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kalisadhnapeeth.com/vichar.html"/>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.kalisadhnapeeth.com/dosh-rajyog.html</loc>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://www.kalisadhnapeeth.com/dosh-rajyog.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kalisadhnapeeth.com/en/dosh-rajyog.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kalisadhnapeeth.com/dosh-rajyog.html"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.kalisadhnapeeth.com/en/dosh-rajyog.html</loc>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://www.kalisadhnapeeth.com/dosh-rajyog.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kalisadhnapeeth.com/en/dosh-rajyog.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kalisadhnapeeth.com/dosh-rajyog.html"/>
+    <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.kalisadhnapeeth.com/man-samasya.html</loc>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://www.kalisadhnapeeth.com/man-samasya.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kalisadhnapeeth.com/en/man-samasya.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kalisadhnapeeth.com/man-samasya.html"/>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://www.kalisadhnapeeth.com/dosh-rajyog.html</loc>
+    <loc>https://www.kalisadhnapeeth.com/en/man-samasya.html</loc>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://www.kalisadhnapeeth.com/man-samasya.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kalisadhnapeeth.com/en/man-samasya.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kalisadhnapeeth.com/man-samasya.html"/>
     <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://www.kalisadhnapeeth.com/upay.html</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://www.kalisadhnapeeth.com/vichar.html</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://www.kalisadhnapeeth.com/panchang.html</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.85</priority>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.kalisadhnapeeth.com/mantra-jap.html</loc>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://www.kalisadhnapeeth.com/mantra-jap.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kalisadhnapeeth.com/en/mantra-jap.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kalisadhnapeeth.com/mantra-jap.html"/>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.kalisadhnapeeth.com/en/mantra-jap.html</loc>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://www.kalisadhnapeeth.com/mantra-jap.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kalisadhnapeeth.com/en/mantra-jap.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.kalisadhnapeeth.com/mantra-jap.html"/>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
   </url>
 </urlset>

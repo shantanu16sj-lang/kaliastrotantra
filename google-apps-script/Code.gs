@@ -447,16 +447,9 @@ function generateLiveCodesPublic_(count, mode) {
 
 function menuGenLive_(count, mode) {
   const codes = generateLiveCodesPublic_(count, mode);
-  SpreadsheetApp.getUi().alert(
-    '✓ ' + codes.length + ' naye Active codes ban gaye!',
-    'Google Sheet ke Live Access tab me add ho gaye hain.
-
-' + codes.map(function(c){ return 'https://www.kalisadhnapeeth.com/vmember/' + c; }).join('
-') + '
-
-Har member ko uska personal link bhej dein — click karte hi seedha join hoga (PIN bhi sath likha hai).',
-    SpreadsheetApp.getUi().ButtonSet.OK
-  );
+  const links = codes.map(function(c) { return 'https://www.kalisadhnapeeth.com/vmember/' + c; }).join(String.fromCharCode(10));
+  const body = 'Google Sheet ke Live Access tab me add ho gaye hain:' + String.fromCharCode(10, 10) + links + String.fromCharCode(10, 10) + 'Har member ko uska personal link bhej dein — click karte hi seedha join hoga.';
+  SpreadsheetApp.getUi().alert('New Active codes ready!', body, SpreadsheetApp.getUi().ButtonSet.OK);
 }
 
 function menuShowHostInfo() {

@@ -86,6 +86,151 @@ function sendTestEmail() {
   return 'Test email sent to ' + NOTIFY_EMAIL;
 }
 
+/* ==================== VISITOR EMAIL (100% FREE — Google MailApp) ====================
+   Visitor ko pankijan/booking par turant email receipt jati hai. Free Gmail account par
+   ~100 email recipients/day ka free quota hota hai — koi paid API/Twilio nahi chahiye.
+   Email fail hone par bhi Sheet save aur WhatsApp flow kabhi nahi rukta. */
+function validVisitorEmail_(email) {
+  const e = String(email || '').trim().toLowerCase();
+  if (!e || e.length > 120 || e.indexOf('..') > -1) return false;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+}
+
+function escHtml_(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+function sendVisitorEmail_(toEmail, subject, htmlBody, plainBody) {
+  if (!validVisitorEmail_(toEmail)) return false;
+  try {
+    MailApp.sendEmail({
+      to: String(toEmail).trim(),
+      subject: subject,
+      htmlBody: htmlBody,
+      body: plainBody || '',
+      name: 'Kaali Astro Spiritual Sadhna Peeth',
+      replyTo: NOTIFY_EMAIL
+    });
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
+function visitorEmailShell_(innerHtml, titleText) {
+  return '<div style="background:#1a040d;padding:22px 10px;font-family:Georgia,Arial,sans-serif;color:#f7e8c8">' +
+    '<div style="max-width:560px;margin:0 auto;background:linear-gradient(180deg,#3a0b18,#1c0510);border:1.5px solid #d4a437;border-radius:16px;padding:24px 20px">' +
+    '<div style="text-align:center;color:#f5cd74;font-size:14px;letter-spacing:1px">ॐ काली आनंदम्</div>' +
+    '<h2 style="color:#f5cd74;text-align:center;margin:8px 0 4px;font-size:22px;line-height:1.4">' + escHtml_(titleText) + '</h2>' +
+    '<div style="text-align:center;color:#e8d5a8;font-size:12px;margin-bottom:16px">Kaali Astro Spiritual Sadhna Peeth · योगी शाधनाथ, बीकानेर</div>' +
+    innerHtml +
+    '<div style="text-align:center;margin:20px 0"><a href="https://www.kalisadhnapeeth.com/" style="display:inline-block;background:#d4a437;color:#1a0508;text-decoration:none;font-weight:bold;padding:12px 24px;border-radius:999px">Website पर जाएँ</a></div>' +
+    '<hr style="border:0;border-top:1px solid rgba(212,164,55,.35);margin:18px 0">' +
+    '<div style="font-size:12px;color:#cbb27a;text-align:center;line-height:1.7">यह ईमेल आपके पंजीकरण / booking के लिए स्वचालित भेजा गया है।<br>किसी सवाल के लिए इसी ईमेल का उत्तर (Reply) करें या WhatsApp करें: <a href="https://wa.me/917568567131" style="color:#f5cd74">+91 75685 67131</a></div>' +
+    '</div></div>';
+}
+
+function visitorRow_(label, val) {
+  return '<tr><td style="padding:8px 6px;color:#cbb27a;font-size:14px;border-bottom:1px solid rgba(212,164,55,.16);width:38%">' + escHtml_(label) + '</td>' +
+    '<td style="padding:8px 6px;color:#fff3d6;font-size:14px;font-weight:bold;border-bottom:1px solid rgba(212,164,55,.16)">' + escHtml_(val) + '</td></tr>';
+}
+
+function sendVisitorShivirEmail_(d, ref, t) {
+  const email = String(d.email || '').trim();
+  if (!validVisitorEmail_(email)) return false;
+  const name = String(d.name || 'भक्त').trim();
+  const shivir = String(d.shivir || 'Ganpati Sadhna').trim();
+  const amount = Number(d.amount) || 541;
+  const isGanpati = shivir.toLowerCase().indexOf('ganpati') > -1;
+  const dateText = isGanpati ? '11 से 13 जनवरी 2027 (पूरे 3 दिन)' : (d.arrivalDate || '') + ' · ' + (d.arrivalTime || '');
+  const utr = String(d.utr || '').trim();
+  const waText = encodeURIComponent('🙏 जय माँ काली, मेरा पंजीकरण: ' + ref + ' (' + shivir + ', नाम: ' + name + ') — पुष्टि करें।');
+
+  const statusHtml = utr
+    ? '<div style="background:rgba(212,164,55,.12);border:1px solid #d4a437;border-radius:10px;padding:12px;font-size:14px;color:#fff3d6">आपका UTR: <b>' + escHtml_(utr) + '</b> दर्ज हो गया है। पीठ द्वारा भुगतान जाँचने के बाद अंतिम पुष्टि भेजी जाएगी।</div>'
+    : '<div style="background:rgba(212,164,55,.12);border:1px solid #d4a437;border-radius:10px;padding:12px;font-size:14px;color:#fff3d6">कृपया दक्षिणा <b>₹' + amount + '</b> इस UPI ID पर भेजें: <b style="color:#f5cd74">' + escHtml_(C_UPI_HINT_()) + '</b><br>भुगतान के बाद UTR/Ref नंबर WhatsApp पर भेजें ताकि पंजीकरण पक्का हो सके।</div>';
+
+  const inner = '<p style="font-size:16px;color:#fff3d6">ॐ काली आनंदम् <b>' + escHtml_(name) + '</b> जी 🙏</p>' +
+    '<p style="font-size:14px;color:#e8d5a8">आपका पंजीकरण विवरण पीठ के रजिस्टर में दर्ज कर लिया गया है:</p>' +
+    '<table style="width:100%;border-collapse:collapse">' +
+    visitorRow_('संदर्भ (Ref No.)', ref) +
+    visitorRow_('शिविर / साधना', shivir) +
+    visitorRow_('तिथि', dateText) +
+    (d.city ? visitorRow_('शहर', d.city) : '') +
+    visitorRow_('दक्षिणा', '₹' + amount) +
+    visitorRow_('दर्ज समय (IST)', t) +
+    '</table>' +
+    '<div style="margin-top:16px">' + statusHtml + '</div>' +
+    '<div style="text-align:center;margin-top:16px"><a href="https://wa.me/917568567131?text=' + waText + '" style="display:inline-block;background:#1faa55;color:#fff;text-decoration:none;font-weight:bold;padding:11px 22px;border-radius:999px">WhatsApp पर UTR / पुष्टि भेजें</a></div>';
+
+  const plain = 'ॐ काली आनंदम् ' + name + ' जी\n\nआपका पंजीकरण दर्ज हो गया है।\nसंदर्भ: ' + ref + '\nशिविर: ' + shivir + '\nतिथि: ' + dateText + '\nदक्षिणा: ₹' + amount +
+    (utr ? '\nदर्ज UTR: ' + utr : '\nकृपया दक्षिणा UPI ' + C_UPI_HINT_() + ' पर भेजकर UTR WhatsApp पर भेजें।') + '\n\nपीठ: +91 75685 67131';
+
+  return sendVisitorEmail_(email, '✓ ' + shivir + ' — पंजीकरण प्राप्त हुआ (' + ref + ')', visitorEmailShell_(inner, shivir + ' — पंजीकरण पुष्टि'), plain);
+}
+
+function C_UPI_HINT_() {
+  return 'teamkaaliastrotantra@axl';
+}
+
+function sendVisitorBookingEmail_(d, ref, t) {
+  const email = String(d.email || '').trim();
+  if (!validVisitorEmail_(email)) return false;
+  const name = String(d.name || 'भक्त').trim();
+  const service = String(d.service || 'परामर्श').trim();
+  const amount = Number(d.amount) || 0;
+  const waText = encodeURIComponent('🙏 जय माँ काली, मेरी परामर्श booking पुष्टि करें। Ref: ' + ref + ' (नाम: ' + name + ')');
+
+  const inner = '<p style="font-size:16px;color:#fff3d6">ॐ काली आनंदम् <b>' + escHtml_(name) + '</b> जी 🙏</p>' +
+    '<p style="font-size:14px;color:#e8d5a8">आपकी परामर्श booking का विवरण पीठ के पास पहुँच गया है:</p>' +
+    '<table style="width:100%;border-collapse:collapse">' +
+    visitorRow_('संदर्भ (Ref No.)', ref) +
+    visitorRow_('सेवा', service) +
+    visitorRow_('तिथि', d.date || '') +
+    visitorRow_('समय', d.slot || '') +
+    (amount ? visitorRow_('तय दक्षिणा', '₹' + amount) : '') +
+    visitorRow_('दर्ज समय (IST)', t) +
+    '</table>' +
+    '<div style="margin-top:16px;background:rgba(212,164,55,.12);border:1px solid #d4a437;border-radius:10px;padding:12px;font-size:14px;color:#fff3d6">पुष्टि और समय सुसंगत करने के लिए हमारी टीम आपसे WhatsApp पर संपर्क करेगी। दक्षिणा का भुगतान UPI: <b>' + escHtml_(C_UPI_HINT_()) + '</b></div>' +
+    '<div style="text-align:center;margin-top:16px"><a href="https://wa.me/917568567131?text=' + waText + '" style="display:inline-block;background:#1faa55;color:#fff;text-decoration:none;font-weight:bold;padding:11px 22px;border-radius:999px">WhatsApp पर Booking पुष्टि करें</a></div>';
+
+  const plain = 'ॐ काली आनंदम् ' + name + ' जी\n\nआपकी booking विवरण दर्ज हो गई है।\nRef: ' + ref + '\nसेवा: ' + service + '\nतिथि: ' + (d.date || '') + ' | समय: ' + (d.slot || '') + '\nदक्षिणा: ₹' + amount + '\n\nपीठ: +91 75685 67131';
+  return sendVisitorEmail_(email, '✓ परामर्श Booking प्राप्त हुई (' + ref + ')', visitorEmailShell_(inner, 'परामर्श Booking पुष्टि'), plain);
+}
+
+/* Payment gateway / manual verify होने पर — भुगतान की पक्की receipt email visitor को (FREE MailApp) */
+function sendPaymentConfirmedEmail_(opts) {
+  const email = String((opts && opts.email) || '').trim();
+  const ref = String((opts && opts.ref) || '').trim();
+  const amount = Number((opts && opts.amount)) || 0;
+  if (!validVisitorEmail_(email)) return false;
+  const name = String((opts && opts.name) || 'भक्त').trim();
+  const item = String((opts && opts.item) || 'परामर्श / साधना').trim();
+  const payId = String((opts && opts.paymentId) || '').trim();
+
+  const inner = '<p style="font-size:16px;color:#fff3d6">ॐ काली आनंदम् <b>' + escHtml_(name) + '</b> जी 🙏</p>' +
+    '<div style="text-align:center;background:rgba(46,160,80,.18);border:1.5px solid #2ea050;color:#a9f3c2;font-weight:bold;padding:14px;border-radius:12px;margin:12px 0;font-size:18px">✓ Payment Confirmed — भुगतान सफल रहा</div>' +
+    '<table style="width:100%;border-collapse:collapse">' +
+    visitorRow_('संदर्भ (Ref No.)', ref) +
+    visitorRow_('विषय', item) +
+    visitorRow_('भुगतान रकम', '₹' + amount) +
+    (payId ? visitorRow_('Payment ID / UTR', payId) : '') +
+    visitorRow_('दिनांक', istNow_()) +
+    '</table>' +
+    '<p style="font-size:14px;color:#e8d5a8;text-align:center;margin-top:14px">आपका पंजीकरण / booking अब पक्की है। माँ काली कृपा करें 🙏</p>';
+
+  const plain = 'ॐ काली आनंदम् ' + name + ' जी\n✓ PAYMENT CONFIRMED — भुगतान सफल रहा\nRef: ' + ref + '\nविषय: ' + item + '\nरकम: ₹' + amount + (payId ? '\nPayment ID/UTR: ' + payId : '') + '\nपीठ: +91 75685 67131';
+  return sendVisitorEmail_(email, '✅ Payment Confirmed — ₹' + amount + ' प्राप्त हुई (' + ref + ')', visitorEmailShell_(inner, 'भुगतान की पक्की रसीद'), plain);
+}
+
+/* Editor में Run करें — अपने ही inbox में sample visitor email design देखने के लिए (FREE) */
+function sendTestVisitorEmail() {
+  const ok = sendVisitorShivirEmail_({ email: NOTIFY_EMAIL, name: 'टेस्ट भक्त', shivir: 'Ganpati Sadhna', amount: 541, city: 'बीकानेर', utr: '' }, 'SHV-TEST01', istNow_());
+  if (!ok) throw new Error('MailApp से email नहीं जा पाई — MailApp permission और quota जाँचें।');
+  return 'Sample visitor email sent to ' + NOTIFY_EMAIL;
+}
 function setTz_() {
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -190,6 +335,7 @@ function doPost(e) {
             if (row && d.status) sheet_('Appointments').getRange(row, 13).setValue(d.status);
             if (row && d.paymentStatus) sheet_('Appointments').getRange(row, 14).setValue(d.paymentStatus);
           }
+                    sendVisitorBookingEmail_(d, ref, t);
           break;
 
         case 'shivir':
@@ -208,6 +354,7 @@ function doPost(e) {
             '\nशिविर: ' + (d.shivir || 'साधना शिविर') + '\nआगमन: ' + (d.arrivalDate || '') + ' ' + (d.arrivalTime || '') +
             '\nरकम: ₹' + (Number(d.amount) || 0) + '\nRef: ' + ref + '\nसमय: ' + t + '\n\nSheet: ' + sheetUrl_()
           );
+                    sendVisitorShivirEmail_(d, ref, t);
           break;
 
         case 'payment':

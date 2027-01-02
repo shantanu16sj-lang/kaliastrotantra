@@ -132,7 +132,7 @@
         s3 = section(3, "आपकी समस्या"), s4 = section(4, "तिथि चुनिए"),
         s5 = section(5, "समय चुनिए"), s6 = section(6, "Payment — दक्षिणा", "bk-pay");
 
-    ["inName", "inPhone", "inDob", "inTob", "inPlace"].forEach(function (id) {
+    ["inName", "inPhone", "inEmail", "inDob", "inTob", "inPlace"].forEach(function (id) {
       var w = wrapOf($(id));
       if (w) { w.style.display = ""; s1.appendChild(w); }
     });

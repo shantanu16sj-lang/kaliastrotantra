@@ -364,6 +364,11 @@
                 <input id="shPhone" type="tel" required inputmode="numeric" autocomplete="tel" placeholder="10 अंकों का नंबर">
                 <small class="err">कृपया सही 10 अंकों का नंबर लिखिए।</small>
               </div>
+              <div class="field" id="f-shEmail">
+                <label for="shEmail">Email ID (पुष्टि email के लिए) *</label>
+                <input id="shEmail" type="email" required autocomplete="email" inputmode="email" placeholder="आपकी email — पंजीकरण की रसीद इसी पर जाएगी" maxlength="120">
+                <small class="err">कृपया सही email ID लिखिए।</small>
+              </div>
               <div class="field">
                 <label for="shCity">शहर</label>
                 <input id="shCity" type="text" autocomplete="address-level2" placeholder="जैसे Bikaner">
@@ -388,11 +393,11 @@
               </div>
             </div>
             <button class="btn btn-green submit-btn" type="submit">Ganpati Sadhna — पंजीकरण करें</button>
-            <p class="booking-disclaimer">पंजीकरण पीठ के रजिस्टर में दर्ज हो जाएगा · पुष्टि और शिविर की विस्तृत जानकारी WhatsApp <span data-phone>+91 75685 67131</span> पर मिलेगी · केवल 10 जनवरी सुबह 10 बजे तक।</p>
+            <p class="booking-disclaimer">पंजीकरण पीठ के रजिस्टर में दर्ज होगा · पुष्टि की रसीद आपकी Email ID पर सीधे email जाएगी (निशुल्क) · WhatsApp <span data-phone>+91 75685 67131</span> पर भी विवरण भेजें · केवल 10 जनवरी सुबह 10 बजे तक।</p>
           </form>
 
           <div class="shivir-done" id="shivirDone" hidden>
-            <p class="shivir-done-msg">✓ आपका शिविर पंजीकरण दर्ज हो गया है। आने की तिथि व समय की पुष्टि के लिए नीचे दिए गए WhatsApp बटन से विवरण भेजें।</p>
+            <p class="shivir-done-msg">✓ आपका Ganpati Sadhna पंजीकरण दर्ज हो गया है। पुष्टि की रसीद आपकी Email ID पर भेजी गई है (Inbox में न दिखे तो Spam/Promotions जरूर देखें)। पीठ से सीधी बातचीत के लिए नीचे WhatsApp पर भेजें।</p>
             <a class="btn btn-green" id="shivirWaBtn" href="#" target="_blank" rel="noopener noreferrer">WhatsApp पर पंजीकरण भेजें</a>
             <button class="btn btn-ghost" id="shivirAgain" type="button">नया पंजीकरण करें</button>
           <p class="pay-declare-hint" id="shivirDeadlineNote">नोट: पंजीकरण केवल 10 जनवरी सुबह 10:00 बजे तक ही भेजें — शिविर 11–13 जनवरी (3 दिन) का है।</p>
@@ -587,6 +592,11 @@
               <input id="inPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="10 अंकों का WhatsApp नंबर" required>
               <small class="err">कृपया सही 10 अंकों का WhatsApp नंबर लिखिए।</small>
             </div>
+            <div class="field" id="f-inEmail">
+              <label for="inEmail">Email ID <small>(पुष्टि email के लिए — भरना चाहें तो)</small></label>
+              <input id="inEmail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="अगर भरेंगे तो booking की रसीद email पर भी आएगी" maxlength="120">
+              <small class="err">कृपया सही email ID लिखें (या खाली छोड़ दें)।</small>
+            </div>
             <div class="field" id="f-dob">
               <label for="inDob">जन्म तिथि * <small>(dd-mm-yyyy)</small></label>
               <input id="inDob" name="dob" type="date" required min="1900-01-01" max="2099-12-31">
@@ -717,8 +727,8 @@
   <script src="assets/js/data.js?v=20270102a" defer></script>
   <script src="assets/js/qr.js" defer></script>
   <script src="assets/js/sheets.js?v=20261231a" defer></script>
-  <script src="assets/js/app.js?v=20270102a" defer></script>
-  <script src="assets/js/booking-redesign.js?v=20261231c" defer></script>
+  <script src="assets/js/app.js?v=20270102b" defer></script>
+  <script src="assets/js/booking-redesign.js?v=20270102a" defer></script>
   <script src="assets/js/feature-pages.js?v=20270101a" defer></script>
 </body>
 </html>

@@ -953,14 +953,15 @@
     bindQrToggle("#qrToggleForm", "#upiFormBox", "#upiFormQr");
     bindQrToggle("#qrToggleSummary", "#upiSummaryBox", "#upiSummaryQr");
 
-    ["#inName", "#inPhone", "#inDob", "#inService"].forEach((sel) => {
-      $(sel).addEventListener("input", () => $(sel).closest(".field").classList.remove("invalid"));
+    ["#inName", "#inPhone", "#inEmail", "#inDob", "#inService"].forEach((sel) => {
+      if ($(sel)) $(sel).addEventListener("input", () => $(sel).closest(".field").classList.remove("invalid"));
     });
 
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       const name = $("#inName").value.trim();
       const phone = normalizePhone($("#inPhone").value);
+      const email = $("#inEmail") ? $("#inEmail").value.trim() : "";
       const dob = $("#inDob").value;
       const tob = $("#inTob").value;
       const place = $("#inPlace").value.trim();
@@ -968,10 +969,11 @@
       const problem = $("#inProblem").value.trim();
 
       let ok = true;
-      const bad = (sel) => { $(sel).closest(".field").classList.add("invalid"); ok = false; };
+      const bad = (sel) => { const n = $(sel); if (n) n.closest(".field").classList.add("invalid"); ok = false; };
       $$(".field.invalid").forEach((f) => f.classList.remove("invalid"));
       if (name.length < 2) bad("#inName");
       if (!/^[6-9]\d{9}$/.test(phone)) bad("#inPhone");
+      if (email && (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.includes(".."))) bad("#inEmail");
       if (!dob || new Date(dob + "T12:00:00") > new Date()) bad("#inDob");
       if (!selectedSlot) bad("#f-slot");
       if (!ok) {
@@ -995,7 +997,7 @@
       /* Auto-save to Google Sheets (URL set होने पर; WhatsApp flow पर कोई असर नहीं) */
       const track = SHEETS.portalInfo ? SHEETS.portalInfo() : { src: "", utmSource: "", utmMedium: "", utmCampaign: "", referrer: "" };
       SHEETS.logBooking({
-        ref, name, phone, dob, tob, place,
+        ref, name, phone, email, dob, tob, place,
         service: service.name, amount: service.price,
         date: dateLabel, slot: slotLabel, problem: problem.slice(0, 500),
         portal: PLATFORM, src: track.src, utmSource: track.utmSource,
@@ -1501,7 +1503,7 @@
       ig.hidden = doneVisible;
     }
 
-    ["#shName", "#shPhone"].forEach((sel) => {
+    ["#shName", "#shPhone", "#shEmail"].forEach((sel) => {
       $(sel).addEventListener("input", () => $(sel).closest(".field").classList.remove("invalid"));
     });
 
@@ -1517,6 +1519,7 @@
       }
       const name = $("#shName").value.trim();
       const phone = normalizePhone($("#shPhone").value);
+      const email = $("#shEmail").value.trim();
       const city = $("#shCity").value.trim();
       const arrivalDate = cfg.defaultDate || "2027-01-11";
       const arrivalTime = cfg.batchText || "पूरे 3 दिन (11–13 जनवरी 2027)";
@@ -1527,13 +1530,14 @@
       $$(".field.invalid", form).forEach((f) => f.classList.remove("invalid"));
       if (name.length < 2) bad("#f-shName");
       if (!/^[6-9]\d{9}$/.test(phone)) bad("#f-shPhone");
-      if (!ok) { showToast("कृपया चिह्नित (*) विवरण सही भरें।"); return; }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.includes("..")) bad("#f-shEmail");
+      if (!ok) { showToast("कृपया चिह्नित (*) विवरण सही भरें — पंजीकरण रसीद Email पर भेजी जाएगी।"); return; }
 
       const ref = "SHV-" + makeRef().slice(5);
       const shivir = (cfg.name || "Ganpati Sadhna");
       const track = SHEETS.portalInfo ? SHEETS.portalInfo() : { src: "", utmSource: "", utmMedium: "", utmCampaign: "", referrer: "" };
       SHEETS.logShivir({
-        ref, name, phone, city, shivir, arrivalDate, arrivalTime,
+        ref, name, phone, email, city, shivir, arrivalDate, arrivalTime,
         amount, utr, portal: PLATFORM, src: track.src,
         utmSource: track.utmSource, referrer: track.referrer
       });

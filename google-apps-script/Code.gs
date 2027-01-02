@@ -275,8 +275,9 @@ function liveAccessSheet_() {
   if (!sh) {
     sh = ss.insertSheet('Live Access');
     sh.appendRow(['Code (6 char alpha-numeric)', 'Member Name', 'Type / Status (Host / Active / Blocked)', 'Expires At (optional dd-mm-yyyy)', 'Notes']);
-    const hostCode = randomAlnum_(6);
-    const sampleCode = randomAlnum_(6);
+    let hostCode = randomAlnum_(6);
+    let sampleCode = randomAlnum_(6);
+    while (sampleCode === hostCode) sampleCode = randomAlnum_(6);
     sh.appendRow([hostCode, 'योगी शाधनाथ (Guruji — Host)', 'Host', '', 'Sirf Guruji ke liye — ise edit kar sakte hain']);
     sh.appendRow([sampleCode, 'Test Member (Sample — badal dein)', 'Active', '', 'Sample member code']);
     const rule = SpreadsheetApp.newDataValidation().requireValueInList(['Host', 'Active', 'Blocked'], true).setAllowInvalid(false).build();
@@ -387,6 +388,93 @@ function liveVideoSetup() {
   const sh = liveAccessSheet_();
   liveRoomProps_(true);
   return 'Live Access tab ready. Guruji code (Host row) aur member codes: ' + sh.getUrl();
+}
+
+/* ==================== 1-CLICK PIN / CODE GENERATOR (Sheet Menu) ==================== */
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('🔱 Peeth Live')
+    .addItem('➕ 5 Alphanumeric Codes (A–Z + 0–9)', 'menuGenAlpha5')
+    .addItem('➕ 20 Alphanumeric Codes', 'menuGenAlpha20')
+    .addSeparator()
+    .addItem('➕ 5 Numeric PIN (6 अंक)', 'menuGenNum5')
+    .addItem('➕ 20 Numeric PIN (6 अंक)', 'menuGenNum20')
+    .addSeparator()
+    .addItem('👁 Guruji Host Code & Link Dikhao', 'menuShowHostInfo')
+    .addItem('🔄 Emergency: Naya Room/Password', 'menuRegenRoomNow')
+    .addToUi();
+}
+
+function menuGenAlpha5() { menuGenLive_(5, 'alpha'); }
+function menuGenAlpha20() { menuGenLive_(20, 'alpha'); }
+function menuGenNum5() { menuGenLive_(5, 'numeric'); }
+function menuGenNum20() { menuGenLive_(20, 'numeric'); }
+function menuRegenRoomNow() {
+  regenerateLiveRoom();
+  SpreadsheetApp.getUi().alert('✓ Naya video room ban gaya!', 'Purana video room turant band ho gaya. Members ke code wahi kaam karenge. Guruji ko session wapas join karna hoga.', SpreadsheetApp.getUi().ButtonSet.OK);
+}
+
+function uniqueLiveCode_(sh, mode) {
+  const last = sh.getLastRow();
+  const existing = {};
+  if (last >= 2) {
+    sh.getRange(2, 1, last - 1, 1).getValues().forEach(function (r) {
+      existing[String(r[0]).trim().toUpperCase()] = true;
+    });
+  }
+  for (let tries = 0; tries < 200; tries++) {
+    let code = '';
+    if (mode === 'numeric') {
+      code = String(100000 + Math.floor(Math.random() * 900000));
+    } else {
+      code = randomAlnum_(6);
+    }
+    if (!existing[code]) return code;
+  }
+  throw new Error('Code generate error — dobara try karein');
+}
+
+function generateLiveCodesPublic_(count, mode) {
+  const sh = liveAccessSheet_();
+  const out = [];
+  for (let i = 0; i < count; i++) {
+    const code = uniqueLiveCode_(sh, mode);
+    sh.appendRow([code, '', 'Active', '', mode === 'numeric' ? 'Auto 6-digit PIN' : 'Auto alphanumeric code']);
+    out.push(code);
+  }
+  return out;
+}
+
+function menuGenLive_(count, mode) {
+  const codes = generateLiveCodesPublic_(count, mode);
+  SpreadsheetApp.getUi().alert(
+    '✓ ' + codes.length + ' naye Active codes ban gaye!',
+    'Google Sheet ke Live Access tab me add ho gaye hain.
+
+' + codes.map(function(c){ return 'https://www.kalisadhnapeeth.com/vmember/' + c; }).join('
+') + '
+
+Har member ko uska personal link bhej dein — click karte hi seedha join hoga (PIN bhi sath likha hai).',
+    SpreadsheetApp.getUi().ButtonSet.OK
+  );
+}
+
+function menuShowHostInfo() {
+  const sh = liveAccessSheet_();
+  const last = sh.getLastRow();
+  let hostCode = '(Live Access tab me Type = Host wali row banayein)';
+  if (last >= 2) {
+    const vals = sh.getRange(2, 1, last - 1, 3).getValues();
+    for (let i = 0; i < vals.length; i++) {
+      if (String(vals[i][2]).toLowerCase() === 'host') { hostCode = String(vals[i][0]); break; }
+    }
+  }
+  const url = PropertiesService.getScriptProperties().getProperty('LIVE_PUBLIC_URL') || 'https://www.kalisadhnapeeth.com/vmember';
+  SpreadsheetApp.getUi().alert(
+    '🔐 Guruji Host Code (sirf Guruji ko)',
+    'Guruji Host Code: ' + hostCode + '\n\nHidden Link:\n' + url + '\n\nMembers ko in codes me se koi na dein jo Host hai.',
+    SpreadsheetApp.getUi().ButtonSet.OK
+  );
 }
 function parseBody_(e) {
   try {

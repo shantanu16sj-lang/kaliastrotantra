@@ -7,5 +7,10 @@
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
       ]
     }
+  ],
+  "rewrites": [
+    { "source": "/vmember", "destination": "/vmember.html" },
+    { "source": "/vmember/", "destination": "/vmember.html" },
+    { "source": "/vmember/:code", "destination": "/vmember.html" }
   ]
 }

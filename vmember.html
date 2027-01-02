@@ -57,6 +57,16 @@
     }
     .lp-hostbox[hidden] { display: none !important; }
     .lp-hostbox code { color: #f5cd74; font-weight: 800; user-select: all; }
+    .lp-michelp {
+      max-width: 760px; width: calc(100% - 16px); margin: 6px auto 0; padding: 8px 12px;
+      font-size: 12.5px; color: #f5e6c8; background: rgba(31,170,85,.12);
+      border: 1px solid rgba(46,160,80,.5); border-radius: 12px; line-height: 1.55;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .lp-chrome-btn {
+      display: inline-block; background: #d4a437; color: #1a0508 !important; text-decoration: none;
+      font-weight: 800; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; white-space: nowrap;
+    }
     body.live-session-active { overflow: hidden; }
     body.live-session-active .sticky-bar, body.live-session-active .wa-float, body.live-session-active .site-header { display: none !important; }
   </style>
@@ -94,6 +104,10 @@
     </div>
     <div id="liveHostBox" class="lp-hostbox" hidden>
       🎤 <b>Guruji (Host) जानकारी:</b> आपका mic/camera शुरू में ON रहेगा (browser permission Allow करें)। यदि video में password पूछे तो यह Room Password है: <code id="hostPassText"></code> — अन्य सदस्यों को यह न दिखाएँ।
+    </div>
+    <div class="lp-michelp" id="micHelpBar">
+      <span id="micHelpText">🎙 <b>Baat karne ke liye:</b> video ke neeche <b>Mic 🎤</b> icon (red) par tap karke <b>Allow</b> karein. Permission na aaye ya WhatsApp me khula hai toh Chrome button se kholein.</span>
+      <a class="lp-chrome-btn" id="openChromeBtn" href="https://www.kalisadhnapeeth.com/vmember" target="_blank" rel="noopener">Open in Chrome ↗</a>
     </div>
     <div id="jitsiFrame" style="width:100%;flex:1;min-height:320px;background:#0d0206"></div>
   </div>
@@ -148,6 +162,21 @@
         liveWrap.hidden = false;
         document.body.classList.add("live-session-active");
         whoLabel.textContent = data.memberName + (data.role === "host" ? " (Host)" : " (Member)");
+        const chBtn = document.getElementById("openChromeBtn");
+        if (chBtn) {
+          const cleanUrl = "https://www.kalisadhnapeeth.com/vmember";
+          chBtn.href = cleanUrl;
+          if (/Android/i.test(navigator.userAgent)) {
+            chBtn.href = "intent://www.kalisadhnapeeth.com/vmember#Intent;scheme=https;package=com.android.chrome;end";
+          }
+          if (data.role === "host") {
+            const mt = document.getElementById("micHelpText");
+            if (mt) mt.innerHTML = "🎙 <b>Guruji:</b> camera/mic ON hai. Agar permission na pooche toh Chrome me kholkar Allow karein.";
+          } else {
+            const mt = document.getElementById("micHelpText");
+            if (mt) mt.innerHTML = "🎙 <b>Baat karne ke liye:</b> video ke neeche <b>Mic 🎤</b> icon par tap karke <b>Allow</b> karein. Permission na aaye toh Chrome button se kholein.";
+          }
+        }
         if (data.role === "host") {
           hostBox.hidden = false;
           hostPassText.textContent = data.password || "";

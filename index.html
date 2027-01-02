@@ -29,7 +29,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Hind:wght@400;500;600;700&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png">
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261231c">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20270102a">
   <link rel="stylesheet" href="assets/css/booking-redesign.css?v=20261231b">
   <link rel="stylesheet" href="assets/css/header-final.css?v=20261231c">
   <link rel="stylesheet" href="assets/css/feature-pages.css?v=20270101a">
@@ -344,9 +344,15 @@
         <p>Kaali Astro Spiritual Sadhna Peeth की ओर से समय-समय पर साधना शिविर लगाए जाते हैं — मंत्र साधना, माँ काली उपासना और साधकों का मार्गदर्शन। शिविर की तिथि, स्थान और पंजीकरण की जानकारी यहीं आएगी।</p>
         <div class="shivir-card reveal">
           <span class="shivir-icon" aria-hidden="true">🪔</span>
-          <h3 class="display" id="shivirHeading">साधना शिविर — पंजीकरण</h3>
-          <p id="shivirIntro">शिविर में साधकों का स्वागत है। नीचे पंजीकरण भरें — आपकी आने की तिथि, समय और दक्षिणा की जानकारी पीठ के पास दर्ज हो जाएगी, और पुष्टि WhatsApp पर मिलेगी।</p>
-          <form class="shivir-form" id="shivirForm" hidden>
+          <h3 class="display" id="shivirHeading">Ganpati Sadhna — साधना शिविर</h3>
+          <p id="shivirIntro">3 दिन की गणपति साधना — 11 से 13 जनवरी 2027।</p>
+          <div class="shivir-meta-chips" id="shivirMetaChips">
+            <span class="shivir-chip">📅 <b>11 – 13 जनवरी 2027</b> · 3 दिन</span>
+            <span class="shivir-chip">💰 दक्षिणा: <b>₹541</b></span>
+            <span class="shivir-chip">🕙 पंजीकरण अवधि: <b>2 जनवरी से – 10 जनवरी सुबह 10:00 बजे तक</b></span>
+          </div>
+          <div class="shivir-reg-status" id="shivirRegStatus" aria-live="polite"></div>
+          <form class="shivir-form" id="shivirForm" novalidate hidden>
             <div class="form-grid">
               <div class="field" id="f-shName">
                 <label for="shName">पूरा नाम *</label>
@@ -362,36 +368,34 @@
                 <label for="shCity">शहर</label>
                 <input id="shCity" type="text" autocomplete="address-level2" placeholder="जैसे Bikaner">
               </div>
-              <div class="field" id="f-shDate">
-                <label for="shDate">शिविर में आने की तिथि * <small>(dd-mm-yyyy)</small></label>
-                <input id="shDate" type="date" required>
-                <small class="err">कृपया आने की तिथि चुनिए।</small>
+              <div class="field">
+                <label for="shDateView">शिविर तिथि (3 दिन) <small>(निश्चित)</small></label>
+                <input id="shDateView" type="text" value="11 से 13 जनवरी 2027 (पूरे 3 दिन)" readonly>
+                <input type="hidden" id="shDate" value="2027-01-11">
+                <input type="hidden" id="shBatch" value="पूरे 3 दिन (11–13 जनवरी 2027)">
               </div>
               <div class="field">
-                <label for="shBatch">आने का समय / बैच</label>
-                <select id="shBatch">
-                  <option value="सुबह (10–12)">सुबह (10–12)</option>
-                  <option value="दोपहर (12–3)">दोपहर (12–3)</option>
-                  <option value="शाम (5–8)">शाम (5–8)</option>
-                  <option value="पूरा दिन">पूरा दिन</option>
-                </select>
+                <label for="shFee">शिविर दक्षिणा (₹) <small>(निश्चित)</small></label>
+                <input id="shFee" type="number" min="541" max="541" step="1" inputmode="numeric" value="541" readonly>
               </div>
               <div class="field">
-                <label for="shFee">शिविर दक्षिणा (₹)</label>
-                <input id="shFee" type="number" min="0" step="1" inputmode="numeric" placeholder="0">
+                <label>दक्षिणा भुगतान <small>(UPI App से)</small></label>
+                <a class="btn btn-upi shivir-upi-btn" id="shivirUpiBtn" href="#" rel="noopener">Pay with UPI ₹541</a>
               </div>
               <div class="field">
-                <label for="shUtr">UPI Ref / UTR <small>(अगर भुगतान कर दिया हो)</small></label>
+                <label for="shUtr">UPI Ref / UTR <small>(भुगतान कर दिया हो तो)</small></label>
                 <input id="shUtr" type="text" maxlength="40" placeholder="जैसे 412345678901" autocomplete="off">
               </div>
             </div>
-            <button class="btn btn-green submit-btn" type="submit">शिविर में पंजीकरण करें</button>
-            <p class="booking-disclaimer">पंजीकरण पीठ के रजिस्टर में दर्ज हो जाएगा · पुष्टि और शिविर की विस्तृत जानकारी WhatsApp <span data-phone>+91 75685 67131</span> पर मिलेगी।</p>
+            <button class="btn btn-green submit-btn" type="submit">Ganpati Sadhna — पंजीकरण करें</button>
+            <p class="booking-disclaimer">पंजीकरण पीठ के रजिस्टर में दर्ज हो जाएगा · पुष्टि और शिविर की विस्तृत जानकारी WhatsApp <span data-phone>+91 75685 67131</span> पर मिलेगी · केवल 10 जनवरी सुबह 10 बजे तक।</p>
           </form>
+
           <div class="shivir-done" id="shivirDone" hidden>
             <p class="shivir-done-msg">✓ आपका शिविर पंजीकरण दर्ज हो गया है। आने की तिथि व समय की पुष्टि के लिए नीचे दिए गए WhatsApp बटन से विवरण भेजें।</p>
             <a class="btn btn-green" id="shivirWaBtn" href="#" target="_blank" rel="noopener noreferrer">WhatsApp पर पंजीकरण भेजें</a>
             <button class="btn btn-ghost" id="shivirAgain" type="button">नया पंजीकरण करें</button>
+          <p class="pay-declare-hint" id="shivirDeadlineNote">नोट: पंजीकरण केवल 10 जनवरी सुबह 10:00 बजे तक ही भेजें — शिविर 11–13 जनवरी (3 दिन) का है।</p>
           </div>
           <a class="btn btn-ghost" id="shivirIg" href="https://www.instagram.com/kaali_astrotantra" target="_blank" rel="noopener noreferrer">Instagram पर जुड़िए</a>
         </div>
@@ -710,10 +714,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/data.js?v=20261231b" defer></script>
+  <script src="assets/js/data.js?v=20270102a" defer></script>
   <script src="assets/js/qr.js" defer></script>
   <script src="assets/js/sheets.js?v=20261231a" defer></script>
-  <script src="assets/js/app.js?v=20270101a" defer></script>
+  <script src="assets/js/app.js?v=20270102a" defer></script>
   <script src="assets/js/booking-redesign.js?v=20261231c" defer></script>
   <script src="assets/js/feature-pages.js?v=20270101a" defer></script>
 </body>

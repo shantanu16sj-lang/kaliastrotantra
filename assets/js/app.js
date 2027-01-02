@@ -1449,41 +1449,88 @@
     const cfg = C.SHIVIR || {};
     const done = $("#shivirDone");
     const ig = $("#shivirIg");
-    const open = cfg.enabled !== false;
-    form.hidden = !open;
-    ig.hidden = open;
-    if (open) {
-      if (cfg.name) $("#shivirHeading").textContent = cfg.name + " — पंजीकरण";
-      if (cfg.intro) $("#shivirIntro").textContent = cfg.intro;
-      const today = new Date();
-      const iso = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0");
-      $("#shDate").min = iso;
-      if (cfg.defaultDate) $("#shDate").value = cfg.defaultDate;
-      if (cfg.fee) $("#shFee").value = String(cfg.fee);
-      ["#shName", "#shPhone", "#shDate"].forEach((sel) => {
-        $(sel).addEventListener("input", () => $(sel).closest(".field").classList.remove("invalid"));
-      });
+    const statusEl = $("#shivirRegStatus");
+    const fee = Number(cfg.fee) || 541;
+    const regStartMs = new Date(cfg.regStartIso || "2027-01-02T00:00:00+05:30").getTime();
+    const regEndMs = new Date(cfg.regEndIso || "2027-01-10T10:00:00+05:30").getTime();
+    const eventEndMs = new Date((cfg.eventEndDate || "2027-01-13") + "T23:59:59+05:30").getTime();
+    let doneVisible = false;
+
+    if (cfg.name) $("#shivirHeading").textContent = cfg.name + " — साधना शिविर";
+    if (cfg.intro) $("#shivirIntro").textContent = cfg.intro;
+    if (cfg.eventDateText) $("#shDateView").value = cfg.eventDateText;
+    $("#shDate").value = cfg.defaultDate || "2027-01-11";
+    $("#shBatch").value = cfg.batchText || "पूरे 3 दिन (11–13 जनवरी 2027)";
+    $("#shFee").value = String(fee);
+
+    const upiBtn = $("#shivirUpiBtn");
+    if (upiBtn && upiReady) {
+      upiBtn.href = upiUri({ name: (cfg.name || "Shivir") + " Dakshina", price: fee }, null);
+      upiBtn.textContent = "Pay with UPI " + inr(fee);
     }
+
+    function regState(nowMs) {
+      if (nowMs < regStartMs) return { state: "before", open: false, label: "⏳ पंजीकरण 2 जनवरी 2027 से शुरू होगी।" };
+      if (nowMs <= regEndMs) return { state: "open", open: true, label: "🟢 पंजीकरण चालू है — केवल 10 जनवरी सुबह 10:00 बजे तक" };
+      if (nowMs <= eventEndMs) return { state: "closed_reg", open: false, label: "🔴 पंजीकरण बंद हो गई है — 10 जनवरी सुबह 10:00 बजे की समय-सीमा समाप्त हो गई है।" };
+      return { state: "over", open: false, label: "🔴 Ganpati Sadhna शिविर (11–13 जनवरी) का आयोजन समाप्त हो गया है।" };
+    }
+
+    function countdownText(diffMs) {
+      const totalSec = Math.max(0, Math.floor(diffMs / 1000));
+      const d = Math.floor(totalSec / 86400);
+      const h = Math.floor((totalSec % 86400) / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      return "रजिस्ट्रेशन बंद होने में: " + d + " दिन " + h + " घंटे " + m + " मिनट " + s + " सेकंड";
+    }
+
+    function refresh() {
+      const nowMs = Date.now();
+      const st = regState(nowMs);
+      statusEl.classList.toggle("is-open", st.open);
+      statusEl.classList.toggle("is-closed", !st.open);
+      statusEl.innerHTML = st.label + (st.open ? "<small>" + countdownText(regEndMs - nowMs) + "</small>" : "");
+      if (doneVisible) {
+        done.hidden = false;
+        form.hidden = true;
+      } else {
+        done.hidden = true;
+        form.hidden = !st.open;
+      }
+      ig.hidden = doneVisible;
+    }
+
+    ["#shName", "#shPhone"].forEach((sel) => {
+      $(sel).addEventListener("input", () => $(sel).closest(".field").classList.remove("invalid"));
+    });
+
+    refresh();
+    setInterval(refresh, 1000);
 
     form.addEventListener("submit", (e) => {
       e.preventDefault();
+      if (!regState(Date.now()).open) {
+        refresh();
+        showToast("⚠ समय-सीमा (10 जनवरी सुबह 10 बजे) पूरी हो चुकी है — पंजीकरण बंद है।");
+        return;
+      }
       const name = $("#shName").value.trim();
       const phone = normalizePhone($("#shPhone").value);
       const city = $("#shCity").value.trim();
-      const arrivalDate = $("#shDate").value;
-      const arrivalTime = $("#shBatch").value;
-      const amount = Math.max(0, Number($("#shFee").value) || 0);
+      const arrivalDate = cfg.defaultDate || "2027-01-11";
+      const arrivalTime = cfg.batchText || "पूरे 3 दिन (11–13 जनवरी 2027)";
+      const amount = fee;
       const utr = $("#shUtr").value.trim();
       let ok = true;
       const bad = (sel) => { $(sel).closest(".field").classList.add("invalid"); ok = false; };
       $$(".field.invalid", form).forEach((f) => f.classList.remove("invalid"));
       if (name.length < 2) bad("#f-shName");
       if (!/^[6-9]\d{9}$/.test(phone)) bad("#f-shPhone");
-      if (!arrivalDate || arrivalDate < $("#shDate").min) bad("#f-shDate");
       if (!ok) { showToast("कृपया चिह्नित (*) विवरण सही भरें।"); return; }
 
       const ref = "SHV-" + makeRef().slice(5);
-      const shivir = (cfg.name || "साधना शिविर");
+      const shivir = (cfg.name || "Ganpati Sadhna");
       const track = SHEETS.portalInfo ? SHEETS.portalInfo() : { src: "", utmSource: "", utmMedium: "", utmCampaign: "", referrer: "" };
       SHEETS.logShivir({
         ref, name, phone, city, shivir, arrivalDate, arrivalTime,
@@ -1499,32 +1546,34 @@
       if (SHEETS.logTraffic) SHEETS.logTraffic("shivir_register", { ref, shivir, amount });
 
       const lines = [
-        "🪔 शिविर पंजीकरण — " + C.name,
+        "🪔 " + shivir + " — शिविर पंजीकरण",
         "संदर्भ: " + ref,
         "नाम: " + name,
         "WhatsApp: +91 " + phone
       ];
       if (city) lines.push("शहर: " + city);
-      lines.push("शिविर: " + shivir, "आने की तिथि: " + prettyDate(new Date(arrivalDate + "T12:00:00")), "समय / बैच: " + arrivalTime);
-      if (amount) lines.push("शिविर दक्षिणा: " + inr(amount) + " → " + C.UPI.id);
+      lines.push("शिविर: " + shivir + " (3 दिन का शिविर)", "तिथि: " + (cfg.eventDateText || "11 से 13 जनवरी 2027"));
+      lines.push("दक्षिणा: " + inr(amount) + " → UPI " + C.UPI.id);
       if (utr) lines.push("UPI UTR / Ref: " + utr);
       if (PLATFORM !== "Direct") lines.push("स्रोत: " + PLATFORM);
       lines.push("", "कृपया पंजीकरण की पुष्टि और शिविर की जानकारी भेजें।");
       $("#shivirWaBtn").href = waLink(lines.join("\n"));
-      form.hidden = true;
-      done.hidden = false;
-      ig.hidden = true;
+      doneVisible = true;
+      refresh();
       done.scrollIntoView({ behavior: "smooth", block: "center" });
-      showToast("✓ शिविर पंजीकरण दर्ज हो गया — WhatsApp पर भेजकर पुष्टि करें।");
+      showToast("✓ Ganpati Sadhna पंजीकरण दर्ज हो गया — WhatsApp पर भेजकर पुष्टि करें।");
     });
 
     $("#shivirAgain").addEventListener("click", () => {
-      done.hidden = true;
-      form.hidden = false;
       form.reset();
-      if (cfg.defaultDate) $("#shDate").value = cfg.defaultDate;
-      if (cfg.fee) $("#shFee").value = String(cfg.fee);
-      $("#shName").focus();
+      $("#shDate").value = cfg.defaultDate || "2027-01-11";
+      $("#shBatch").value = cfg.batchText || "पूरे 3 दिन (11–13 जनवरी 2027)";
+      $("#shFee").value = String(fee);
+      if (cfg.eventDateText) $("#shDateView").value = cfg.eventDateText;
+      $$(".field.invalid", form).forEach((f) => f.classList.remove("invalid"));
+      doneVisible = false;
+      refresh();
+      if (!form.hidden) $("#shName").focus();
     });
   }
 

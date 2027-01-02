@@ -33,9 +33,15 @@ window.KASP.CONFIG = {
   /* साधना शिविर पंजीकरण — घोषणा होने पर enabled: true करें */
   SHIVIR: {
     enabled: true,
-    name: "साधना शिविर",
-    defaultDate: "",
-    fee: 0
+    name: "Ganpati Sadhna",
+    intro: "3 दिन की गणपति साधना — 11 से 13 जनवरी 2027। पंजीकरण आज (2 जनवरी) से शुरू है और केवल 10 जनवरी 2027 सुबह 10:00 बजे तक ही खुला रहेगा।",
+    defaultDate: "2027-01-11",
+    eventDateText: "11 से 13 जनवरी 2027 (पूरे 3 दिन)",
+    batchText: "पूरे 3 दिन (11–13 जनवरी 2027)",
+    fee: 541,
+    regStartIso: "2027-01-02T00:00:00+05:30",
+    regEndIso: "2027-01-10T10:00:00+05:30",
+    eventEndDate: "2027-01-13"
   }
 };
 

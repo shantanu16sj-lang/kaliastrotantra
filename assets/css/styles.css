@@ -332,6 +332,15 @@ h3.display { color: var(--gold2); font-size: 1.45rem; }
 .shivir-form .booking-disclaimer { text-align: left; }
 .shivir-done { max-width: 620px; margin: 18px auto; display: flex; flex-direction: column; gap: 10px; }
 .shivir-done-msg { color: var(--gold2); margin: 0 !important; }
+.shivir-meta-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 6px auto 14px; max-width: 620px; }
+.shivir-chip { display: inline-flex; align-items: center; gap: 4px; background: rgba(212,164,55,.1); border: 1px solid rgba(212,164,55,.45); color: var(--cream); border-radius: 999px; padding: 7px 12px; font-size: .86rem; line-height: 1.35; }
+.shivir-chip b { color: var(--gold2); }
+.shivir-reg-status { max-width: 620px; margin: 0 auto 14px; border-radius: 12px; padding: 12px 14px; text-align: center; font-weight: 700; font-size: .95rem; line-height: 1.55; background: rgba(255,255,255,.05); border: 1px solid var(--line); }
+.shivir-reg-status.is-open { background: rgba(46,160,80,.14); border-color: rgba(80,200,110,.5); color: #d8f8e2; }
+.shivir-reg-status.is-closed { background: rgba(180,40,40,.18); border-color: rgba(240,110,110,.5); color: #ffd2cc; }
+.shivir-reg-status small { display: block; font-weight: 600; color: inherit; opacity: .9; margin-top: 3px; font-size: .86rem; }
+.shivir-upi-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; font-size: 1rem; font-weight: 800; }
+input[readonly] { opacity: .95; }
 .pay-declare {
   width: 100%; margin: 16px auto 0; max-width: 620px; text-align: left; padding: 14px;
   background: rgba(212, 164, 55, .06); border: 1px solid var(--line); border-radius: var(--radius);

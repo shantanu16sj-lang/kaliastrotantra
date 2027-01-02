@@ -264,6 +264,130 @@ function savePaymentScreenshot_(opts) {
   }
 }
 
+/* ==================== PRIVATE MEMBERS LIVE VIDEO (HIDDEN LINK + 6-CHAR CODE) ====================
+   - Video room ka naam aur password Script Properties me raheta hai (public code me nahi).
+   - Members ke 6-character alphanumeric codes Sheet ke 'Live Access' tab me rehte hain.
+   - Guruji ka code jis row me col C = 'Host' hai woh Host role deta hai (sirf Guruji ko dein).
+   - Galat code par rate-limit (10 galti = 10 minute temporary block). */
+function liveAccessSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName('Live Access');
+  if (!sh) {
+    sh = ss.insertSheet('Live Access');
+    sh.appendRow(['Code (6 char alpha-numeric)', 'Member Name', 'Type / Status (Host / Active / Blocked)', 'Expires At (optional dd-mm-yyyy)', 'Notes']);
+    const hostCode = randomAlnum_(6);
+    const sampleCode = randomAlnum_(6);
+    sh.appendRow([hostCode, 'योगी शाधनाथ (Guruji — Host)', 'Host', '', 'Sirf Guruji ke liye — ise edit kar sakte hain']);
+    sh.appendRow([sampleCode, 'Test Member (Sample — badal dein)', 'Active', '', 'Sample member code']);
+    const rule = SpreadsheetApp.newDataValidation().requireValueInList(['Host', 'Active', 'Blocked'], true).setAllowInvalid(false).build();
+    sh.getRange('C2:C1000').setDataValidation(rule);
+  }
+  return sh;
+}
+
+function randomAlnum_(len) {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let out = '';
+  for (let i = 0; i < len; i++) {
+    out += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return out;
+}
+
+function liveRoomProps_(createIfMissing) {
+  const sp = PropertiesService.getScriptProperties();
+  let room = sp.getProperty('LIVE_JITSI_ROOM');
+  let pass = sp.getProperty('LIVE_JITSI_PASSWORD');
+  if ((!room || !pass) && createIfMissing !== false) {
+    room = 'KaaliAstroSatang-' + randomAlnum_(12);
+    pass = randomAlnum_(10);
+    sp.setProperties({ LIVE_JITSI_ROOM: room, LIVE_JITSI_PASSWORD: pass });
+  }
+  return { room: room || '', pass: pass || '' };
+}
+
+function parseExpiry_(v) {
+  if (!v) return null;
+  if (v instanceof Date) return v.getTime();
+  const s = String(v).trim();
+  // dd-mm-yyyy format support
+  const m = s.match(/^(\d{1,2})-(\d{1,2})-(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);
+  if (m) {
+    return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4] || '23'), Number(m[5] || '59')).getTime();
+  }
+  const t = new Date(s).getTime();
+  return isNaN(t) ? null : t;
+}
+
+function verifyLiveCode_(d, sid) {
+  const raw = String(d.code || '').toUpperCase().replace(/\s+/g, '');
+  if (!/^[A-Z0-9]{6}$/.test(raw)) {
+    return { ok: false, error: 'format', message: '6-character ka alphanumeric code daalein (letters + numbers, jaise K7P2M9).' };
+  }
+
+  const cache = CacheService.getScriptCache();
+  const failKey = 'liveFail_' + String(sid || 'anon').slice(0, 40);
+  const fails = Number(cache.get(failKey) || '0');
+  if (fails >= 10) {
+    return { ok: false, error: 'too_many_attempts', message: '10 baar galat code — suraksha ke liye 10 minute baad try karein.' };
+  }
+
+  liveRoomProps_(true);
+  const sh = liveAccessSheet_();
+  const lastRow = sh.getLastRow();
+  let found = null;
+  if (lastRow >= 2) {
+    const vals = sh.getRange(2, 1, lastRow - 1, 5).getValues();
+    for (let i = 0; i < vals.length; i++) {
+      if (String(vals[i][0]).trim().toUpperCase() === raw) {
+        found = { name: String(vals[i][1] || 'Member'), status: String(vals[i][2] || 'Active').trim(), expires: vals[i][3] };
+        break;
+      }
+    }
+  }
+
+  if (!found) {
+    cache.put(failKey, String(fails + 1), 600);
+    return { ok: false, error: 'invalid_code', message: 'Galat access code — sirf valid member code hi kaam karega.' };
+  }
+
+  const statusLow = found.status.toLowerCase();
+  if (statusLow === 'blocked' || statusLow === 'inactive' || statusLow === 'बंद') {
+    return { ok: false, error: 'blocked', message: 'Aapka access band kar diya gaya hai (Blocked) — Peeth se sampark karein.' };
+  }
+
+  const expMs = parseExpiry_(found.expires);
+  if (expMs && Date.now() > expMs) {
+    return { ok: false, error: 'expired', message: 'Aapka access code expire ho gaya hai — naya code Peeth se lein.' };
+  }
+
+  cache.remove(failKey);
+  const cfg = liveRoomProps_(true);
+  const isHost = (statusLow === 'host' || statusLow === 'guruji' || statusLow === 'admin');
+  return {
+    ok: true,
+    role: isHost ? 'host' : 'member',
+    memberName: found.name,
+    room: cfg.room,
+    password: cfg.pass
+  };
+}
+
+/* Naya room naam + password generate karta hai — agar purana room leak lage toh Run karein */
+function regenerateLiveRoom() {
+  const props = PropertiesService.getScriptProperties();
+  const room = 'KaaliAstroSatang-' + randomAlnum_(12);
+  const pass = randomAlnum_(10);
+  props.setProperties({ LIVE_JITSI_ROOM: room, LIVE_JITSI_PASSWORD: pass });
+  return 'New live room generated. Codes wahi rahenge, purana room band.';
+}
+
+/* Live Access tab + codes + Guruji Host code dekhne ke liye — ek baar Run karein */
+function liveVideoSetup() {
+  const sh = liveAccessSheet_();
+  liveRoomProps_(true);
+  return 'Live Access tab ready. Guruji code (Host row) aur member codes: ' + sh.getUrl();
+}
 function parseBody_(e) {
   try {
     if (e && e.postData && e.postData.contents) return JSON.parse(e.postData.contents);
@@ -406,6 +530,9 @@ function doPost(e) {
           if (!up.ok) return respond_(up);
           return respond_({ ok: true, type: 'screenshotUpload', fileId: up.fileId, url: up.url });
         }
+
+        case 'verifyLiveCode':
+          return respond_(verifyLiveCode_(d, sid));
 
         default:
           return respond_({ ok: false, error: 'unknown type' });
